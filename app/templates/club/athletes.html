@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Спортсмены — Tatsugi{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3>Спортсмены клуба</h3>
+    <div>
+        <a href="{{ url_for('club.add_athlete') }}" class="btn btn-primary">+ Добавить</a>
+        <a href="{{ url_for('club.import_athletes') }}" class="btn btn-outline-primary">Импорт CSV</a>
+    </div>
+</div>
+
+{% if athletes %}
+<div class="card">
+    <table class="table table-hover mb-0">
+        <thead>
+            <tr>
+                <th>ФИО</th>
+                <th>Год</th>
+                <th>Рост</th>
+                <th>Вес</th>
+                <th>Размер</th>
+                <th>Пояс</th>
+                <th>Телефон родителя</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in athletes %}
+            <tr>
+                <td>{{ a.full_name }}</td>
+                <td>{{ a.birth_year }}</td>
+                <td>{{ a.height_cm }}</td>
+                <td>{{ a.weight_kg }}</td>
+                <td><span class="badge bg-secondary">{{ a.gi_size }}</span></td>
+                <td>{{ a.belt_color }}</td>
+                <td>{{ a.parent_phone }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info">Нет спортсменов. Добавьте первого!</div>
+{% endif %}
+{% endblock %}

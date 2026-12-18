@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Клубы федерации — Tatsugi{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3>Клубы федерации</h3>
+    <form method="post" action="{{ url_for('federation.invite_club') }}">
+        <button type="submit" class="btn btn-primary">Пригласить клуб</button>
+    </form>
+</div>
+
+{% if clubs %}
+<div class="card">
+    <table class="table table-hover mb-0">
+        <thead>
+            <tr>
+                <th>Название</th>
+                <th>Город</th>
+                <th>Спортсменов</th>
+                <th>Заказов</th>
+                <th>Скидка</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for club in clubs %}
+            <tr>
+                <td>{{ club.name }}</td>
+                <td>{{ club.city }}</td>
+                <td>{{ club.athletes_count }}</td>
+                <td>{{ club.orders_count }}</td>
+                <td>{{ club.discount_percent }}%</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info">Пока нет клубов. Пригласите первый клуб!</div>
+{% endif %}
+{% endblock %}

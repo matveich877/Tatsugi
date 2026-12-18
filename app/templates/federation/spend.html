@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Заказ для сборной — Tatsugi{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card p-4">
+            <h4 class="mb-4">Заказ экипировки для сборной</h4>
+            <p>Доступно бонусов: <strong class="text-danger">{{ "%.0f"|format(federation.bonus_balance) }} ₽</strong></p>
+            <p class="text-muted">При трате бренд добавляет +50% сверху.</p>
+            <form method="post">
+                <div class="mb-3">
+                    <label>Сумма заказа (₽)</label>
+                    <input type="number" name="amount" class="form-control" min="1" max="{{ federation.bonus_balance }}" required>
+                </div>
+                <div class="mb-3">
+                    <label>Комментарий</label>
+                    <input type="text" name="comment" class="form-control" placeholder="Например: 10 кимоно кумитэ для сборной">
+                </div>
+                <button type="submit" class="btn btn-danger w-100">Оформить заказ</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

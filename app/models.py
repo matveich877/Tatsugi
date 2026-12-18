@@ -1,0 +1,152 @@
+from app import db
+from flask_login import UserMixin
+from datetime import datetime
+import uuid
+
+
+def generate_uuid():
+    return str(uuid.uuid4())
+
+
+class User(UserMixin, db.Model):
+    __tablename__ = 'users'
+
+    id = db.Column(db.String(36), primary_key=True, default=generate_uuid)
+    phone = db.Column(db.String(15), unique=True, nullable=False)
+    email = db.Column(db.String(255))
+    password_hash = db.Column(db.String(255), nullable=False)
+    role = db.Column(db.Enum('federation', 'club', 'coach', 'parent', name='user_roles'), nullable=False)
+    full_name = db.Column(db.String(255))
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    is_active = db.Column(db.Boolean, default=True)
+
+    def get_id(self):
+        return self.id
+
+
+class Federation(db.Model):
+    __tablename__ = 'federations'
+
+    id = db.Column(db.String(36), primary_key=True, default=generate_uuid)
+    user_id = db.Column(db.String(36), db.ForeignKey('users.id'), nullable=False)
+    name = db.Column(db.String(255), nullable=False)
+    region = db.Column(db.String(255))
+    status = db.Column(db.Enum('bronze', 'silver', 'gold', 'platinum', name='fed_status'), default='bronze')
+    bonus_balance = db.Column(db.Numeric(10, 2), default=0)
+    annual_turnover = db.Column(db.Numeric(12, 2), default=0)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    user = db.relationship('User', backref='federation', uselist=False)
+    clubs = db.relationship('Club', backref='federation', lazy='dynamic')
+
+    @property
+    def status_display(self):
+        return {'bronze': 'Bronze', 'silver': 'Silver', 'gold': 'Gold', 'platinum': 'Platinum'}[self.status]
+
+    @property
+    def next_status_target(self):
+        targets = {'bronze': 100000, 'silver': 300000, 'gold': 700000, 'platinum': None}
+        return targets[self.status]
+
+
+class Club(db.Model):
+    __tablename__ = 'clubs'
+
+    id = db.Column(db.String(36), primary_key=True, default=generate_uuid)
+    federation_id = db.Column(db.String(36), db.ForeignKey('federations.id'))
+    user_id = db.Column(db.String(36), db.ForeignKey('users.id'), nullable=False)
+    name = db.Column(db.String(255), nullable=False)
+    city = db.Column(db.String(255))
+    invite_code = db.Column(db.String(10), unique=True)
+    discount_percent = db.Column(db.Numeric(3, 1), default=10.0)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    user = db.relationship('User', backref='club', uselist=False)
+    athletes = db.relationship('Athlete', backref='club', lazy='dynamic')
+    coaches = db.relationship('Coach', backref='club', lazy='dynamic')
+
+    @property
+    def athletes_count(self):
+        return self.athletes.count()
+
+    @property
+    def orders_count(self):
+        return Order.query.filter_by(club_id=self.id).count()
+
+
+class Coach(db.Model):
+    __tablename__ = 'coaches'
+
+    id = db.Column(db.String(36), primary_key=True, default=generate_uuid)
+    club_id = db.Column(db.String(36), db.ForeignKey('clubs.id'), nullable=False)
+    user_id = db.Column(db.String(36), db.ForeignKey('users.id'), nullable=False)
+    full_name = db.Column(db.String(255))
+    referral_code = db.Column(db.String(10), unique=True)
+    referral_balance = db.Column(db.Numeric(10, 2), default=0)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    user = db.relationship('User', backref='coach', uselist=False)
+
+    @property
+    def referral_link(self):
+        return f'https://tatsugi.ru/t/{self.referral_code}'
+
+    @property
+    def orders_count(self):
+        return Order.query.filter_by(coach_id=self.id).count()
+
+
+class Athlete(db.Model):
+    __tablename__ = 'athletes'
+
+    id = db.Column(db.String(36), primary_key=True, default=generate_uuid)
+    club_id = db.Column(db.String(36), db.ForeignKey('clubs.id'), nullable=False)
+    full_name = db.Column(db.String(255), nullable=False)
+    birth_year = db.Column(db.Integer)
+    height_cm = db.Column(db.Integer)
+    weight_kg = db.Column(db.Integer)
+    gi_size = db.Column(db.String(10))
+    belt_color = db.Column(db.String(20))
+    parent_phone = db.Column(db.String(15))
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+
+class Product(db.Model):
+    __tablename__ = 'products'
+
+    id = db.Column(db.String(36), primary_key=True, default=generate_uuid)
+    sku = db.Column(db.String(50), unique=True)
+    name = db.Column(db.String(255), nullable=False)
+    category = db.Column(db.Enum('gi_kata', 'gi_kumite', 'belt', 'protective', 'merch', name='product_categories'))
+    price = db.Column(db.Numeric(10, 2), nullable=False)
+    sizes = db.Column(db.JSON)  # ["110", "120", ...]
+    is_active = db.Column(db.Boolean, default=True)
+
+
+class Order(db.Model):
+    __tablename__ = 'orders'
+
+    id = db.Column(db.String(36), primary_key=True, default=generate_uuid)
+    athlete_id = db.Column(db.String(36), db.ForeignKey('athletes.id'))
+    coach_id = db.Column(db.String(36), db.ForeignKey('coaches.id'))
+    club_id = db.Column(db.String(36), db.ForeignKey('clubs.id'))
+    federation_id = db.Column(db.String(36), db.ForeignKey('federations.id'))
+    items = db.Column(db.JSON, nullable=False)  # [{product_id, name, qty, price, size}]
+    total_amount = db.Column(db.Numeric(10, 2), nullable=False)
+    discount_amount = db.Column(db.Numeric(10, 2), default=0)
+    status = db.Column(db.Enum('pending', 'paid', 'shipped', 'delivered', 'cancelled', name='order_status'), default='pending')
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+
+class FederationBonusLog(db.Model):
+    __tablename__ = 'federation_bonus_log'
+
+    id = db.Column(db.String(36), primary_key=True, default=generate_uuid)
+    federation_id = db.Column(db.String(36), db.ForeignKey('federations.id'), nullable=False)
+    order_id = db.Column(db.String(36), db.ForeignKey('orders.id'))
+    amount = db.Column(db.Numeric(10, 2), nullable=False)
+    type = db.Column(db.Enum('accrual', 'spend', 'match', name='bonus_type'))
+    comment = db.Column(db.Text)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    federation = db.relationship('Federation', backref='bonus_logs')
