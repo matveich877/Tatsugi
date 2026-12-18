@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Тренеры клуба — Tatsugi{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3>Тренеры клуба</h3>
+    <form method="post" action="{{ url_for('club.invite_coach') }}">
+        <button type="submit" class="btn btn-primary">+ Пригласить тренера</button>
+    </form>
+</div>
+
+{% if coaches %}
+<div class="card">
+    <table class="table mb-0">
+        <thead>
+            <tr><th>ФИО</th><th>Реферальный код</th><th>Заказов</th><th>Баланс</th></tr>
+        </thead>
+        <tbody>
+            {% for c in coaches %}
+            <tr>
+                <td>{{ c.full_name }}</td>
+                <td><code>{{ c.referral_code }}</code></td>
+                <td>{{ c.orders_count }}</td>
+                <td>{{ "%.0f"|format(c.referral_balance) }} ₽</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info">Нет тренеров. Пригласите первого!</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}История бонусов — Tatsugi{% endblock %}
+{% block content %}
+<h3 class="mb-4">История бонусов</h3>
+<div class="card">
+    <table class="table mb-0">
+        <thead>
+            <tr>
+                <th>Дата</th>
+                <th>Тип</th>
+                <th>Комментарий</th>
+                <th class="text-end">Сумма</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in logs %}
+            <tr>
+                <td>{{ log.created_at.strftime('%d.%m.%Y') }}</td>
+                <td>
+                    {% if log.type == 'accrual' %}<span class="badge bg-success">Начисление</span>
+                    {% elif log.type == 'spend' %}<span class="badge bg-danger">Списание</span>
+                    {% else %}<span class="badge bg-info">Матчинг</span>{% endif %}
+                </td>
+                <td>{{ log.comment or '—' }}</td>
+                <td class="text-end {% if log.amount > 0 %}text-success{% else %}text-danger{% endif %}">
+                    {{ "%+.0f"|format(log.amount) }} ₽
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

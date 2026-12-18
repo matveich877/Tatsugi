@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Добавить спортсмена — Tatsugi{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card p-4">
+            <h4 class="mb-4">Новый спортсмен</h4>
+            <form method="post">
+                <div class="mb-3"><label>ФИО</label><input type="text" name="full_name" class="form-control" required></div>
+                <div class="row g-2 mb-3">
+                    <div class="col"><label>Год рождения</label><input type="number" name="birth_year" class="form-control"></div>
+                    <div class="col"><label>Рост (см)</label><input type="number" name="height_cm" class="form-control"></div>
+                    <div class="col"><label>Вес (кг)</label><input type="number" name="weight_kg" class="form-control"></div>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col"><label>Размер кимоно</label><input type="text" name="gi_size" class="form-control" placeholder="150"></div>
+                    <div class="col"><label>Пояс</label><input type="text" name="belt_color" class="form-control" placeholder="белый"></div>
+                </div>
+                <div class="mb-3"><label>Телефон родителя</label><input type="tel" name="parent_phone" class="form-control"></div>
+                <button type="submit" class="btn btn-primary w-100">Сохранить</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

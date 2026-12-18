@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Оформление заказа — Tatsugi{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card p-4">
+            <h4 class="mb-4">Новый заказ</h4>
+            <form method="post">
+                <div class="mb-3">
+                    <label>Товар</label>
+                    <select name="product_id" class="form-select" required>
+                        {% for p in products %}
+                        <option value="{{ p.id }}">{{ p.name }} — {{ "%.0f"|format(p.price) }} ₽</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col">
+                        <label>Размер</label>
+                        <input type="text" name="size" class="form-control" placeholder="150">
+                    </div>
+                    <div class="col">
+                        <label>Количество</label>
+                        <input type="number" name="qty" class="form-control" value="1" min="1">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label>Код тренера (если есть)</label>
+                    <input type="text" name="referral_code" class="form-control" placeholder="COACH001">
+                </div>
+                <button type="submit" class="btn btn-danger w-100">Оформить заказ</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
