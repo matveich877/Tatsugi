@@ -11,11 +11,14 @@ login_manager = LoginManager()
 login_manager.login_view = 'auth.login'
 login_manager.login_message = 'Войдите для доступа к кабинету.'
 
+<<<<<<< HEAD
 @login_manager.user_loader
 def load_user(user_id):
     from app.models import User
     return User.query.get(user_id)
 
+=======
+>>>>>>> 4b73b4e2add82b2df716d586378820e9c58ab99c
 
 def create_app():
     app = Flask(__name__)
