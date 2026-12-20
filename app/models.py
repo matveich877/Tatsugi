@@ -150,3 +150,19 @@ class FederationBonusLog(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     federation = db.relationship('Federation', backref='bonus_logs')
+
+
+class InviteCode(db.Model):
+    __tablename__ = 'invite_codes'
+    id = db.Column(db.String(36), primary_key=True, default=generate_uuid)
+    code = db.Column(db.String(20), unique=True, nullable=False)
+    federation_id = db.Column(db.String(36), db.ForeignKey('federations.id'))
+    club_id = db.Column(db.String(36), db.ForeignKey('clubs.id'))
+    type = db.Column(db.Enum('club', 'coach', name='invite_type'), nullable=False)
+    max_uses = db.Column(db.Integer, default=1)
+    used_count = db.Column(db.Integer, default=0)
+    is_active = db.Column(db.Boolean, default=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    federation = db.relationship('Federation', backref='invite_codes')
+    club = db.relationship('Club', backref='invite_codes')
