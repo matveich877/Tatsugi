@@ -1,47 +1,22 @@
 {% extends "base.html" %}
 {% block title %}Кабинет тренера — Tatsugi{% endblock %}
 {% block content %}
-<h3 class="mb-4">{{ coach.full_name }}</h3>
-<p class="text-muted">Клуб: {{ coach.club.name }}</p>
-
-<div class="row g-4 mb-4">
-    <div class="col-md-4">
-        <div class="card p-4 text-center">
-            <img src="{{ url_for('coach.qr_code') }}" alt="QR" class="img-fluid mx-auto" style="max-width: 150px;">
-            <p class="mt-2 mb-0"><small>Ваш QR-код для родителей</small></p>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card p-4 text-center h-100">
-            <h3>{{ orders_count }}</h3>
-            <p class="text-muted mb-3">Заказов по вашей ссылке</p>
-            <h4 class="text-danger">{{ "%.0f"|format(coach.referral_balance) }} ₽</h4>
-            <p class="text-muted mb-0">Начислено</p>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card p-4 h-100">
-            <h6>Ваша реферальная ссылка</h6>
-            <div class="input-group">
-                <input type="text" class="form-control" value="{{ coach.referral_link }}" readonly id="refLink">
-                <button class="btn btn-outline-secondary" onclick="navigator.clipboard.writeText(document.getElementById('refLink').value)">Копировать</button>
-            </div>
-            <small class="text-muted mt-2">Поделитесь с родителями — получите 7% с каждого заказа</small>
-        </div>
+<div class="dashboard-head"><span class="eyebrow">Тренер · {{ coach.club.name }}</span><h1>{{ coach.full_name }}</h1><p class="text-muted mb-0">Персональный код {{ coach.referral_code }} · вознаграждение 7% с оплаченных заказов</p></div>
+<div class="stats-row">
+    <div class="stat"><strong>{{ orders_count }}</strong><span>Заказов по ссылке</span></div>
+    <div class="stat"><strong>{{ "%.0f"|format(coach.referral_balance) }} ₽</strong><span>Текущий баланс</span></div>
+    <div class="stat"><strong>{{ "%.0f"|format(total_earned) }} ₽</strong><span>Начислено по истории</span></div>
+    <div class="stat"><strong>7%</strong><span>Ставка вознаграждения</span></div>
+</div>
+<div class="row g-4 align-items-center mb-4">
+    <div class="col-md-4 col-lg-3"><img src="{{ url_for('coach.qr_code') }}" alt="QR-код персональной ссылки тренера" class="qr-box img-fluid"></div>
+    <div class="col-md-8 col-lg-9">
+        <h2 class="h5">Ссылка для родителей</h2>
+        <p class="text-muted">Отправьте ссылку или покажите QR-код. Родитель увидит каталог и скидку клуба.</p>
+        <div class="input-group"><input type="text" class="form-control" value="{{ coach.referral_link }}" readonly id="refLink" aria-label="Реферальная ссылка"><button type="button" class="btn btn-primary" data-copy-target="refLink">Копировать</button></div>
+        <div class="copy-feedback" data-copy-feedback="refLink" aria-live="polite"></div>
+        <a class="btn btn-outline-secondary mt-2" href="{{ coach.referral_link }}" target="_blank" rel="noopener">Открыть ссылку</a>
     </div>
 </div>
-
-{% if orders %}
-<div class="card">
-    <div class="card-header">История заказов</div>
-    <ul class="list-group list-group-flush">
-        {% for order in orders %}
-        <li class="list-group-item d-flex justify-content-between">
-            <span>#{{ order.id[:8] }} — {{ order.items[0].name }}</span>
-            <span>{{ "%.0f"|format(order.total_amount) }} ₽</span>
-        </li>
-        {% endfor %}
-    </ul>
-</div>
-{% endif %}
+{% if orders %}<div class="card"><div class="card-header p-3">История заказов</div><ul class="list-group list-group-flush">{% for order in orders %}<li class="list-group-item d-flex justify-content-between gap-3 p-3"><span>#{{ order.id[:8] }} · {{ order.items[0].name }}<small class="d-block text-muted">+{{ "%.0f"|format((order.total_amount|float) * 0.07) }} ₽ вознаграждения</small></span><strong>{{ "%.0f"|format(order.total_amount) }} ₽</strong></li>{% endfor %}</ul></div>{% endif %}
 {% endblock %}

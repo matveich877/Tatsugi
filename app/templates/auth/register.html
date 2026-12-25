@@ -2,38 +2,41 @@
 {% block title %}Регистрация — Tatsugi{% endblock %}
 {% block content %}
 <div class="row justify-content-center">
-    <div class="col-md-5">
-        <div class="card p-4">
-            <h4 class="mb-4">Регистрация</h4>
-            <form method="post">
-                <div class="mb-3">
-                    <label>Роль</label>
-                    <select name="role" class="form-select" required>
-                        <option value="parent">Родитель</option>
-                        <option value="club">Клуб</option>
-                        <option value="coach">Тренер</option>
-                        <option value="federation">Федерация</option>
-                    </select>
-                </div>
-                <div class="mb-3">
-                    <label>ФИО</label>
-                    <input type="text" name="full_name" class="form-control" required>
-                </div>
-                <div class="mb-3">
-                    <label>Телефон</label>
-                    <input type="tel" name="phone" class="form-control" placeholder="+79000000000" required>
-                </div>
-                <div class="mb-3">
-                    <label>Email</label>
-                    <input type="email" name="email" class="form-control">
-                </div>
-                <div class="mb-3">
-                    <label>Пароль</label>
-                    <input type="password" name="password" class="form-control" required minlength="6">
-                </div>
-                <button type="submit" class="btn btn-primary w-100">Зарегистрироваться</button>
-            </form>
-        </div>
+    <div class="col-lg-7 col-xl-6">
+        <span class="eyebrow">Новый участник</span>
+        <h1 class="section-title">Создать кабинет</h1>
+        <p class="text-muted mb-4">После регистрации система создаст профиль выбранной роли и сразу откроет кабинет.</p>
+        <form method="post" class="card p-4">
+            <div class="mb-3">
+                <label class="form-label" for="role">Роль</label>
+                <select id="role" name="role" class="form-select" required data-role-select>
+                    <option value="parent">Родитель</option><option value="club">Клуб</option><option value="coach">Тренер</option><option value="federation">Федерация</option>
+                </select>
+            </div>
+            <div class="mb-3 role-extra" data-role-fields="club federation">
+                <label class="form-label" for="organization">Название организации</label>
+                <input id="organization" type="text" name="organization_name" class="form-control" placeholder="Название клуба или федерации">
+            </div>
+            <div class="mb-3 role-extra" data-role-fields="club federation">
+                <label class="form-label" for="city">Город / регион</label>
+                <input id="city" type="text" name="city" class="form-control" placeholder="Новокузнецк">
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="fullname">ФИО контактного лица</label>
+                <input id="fullname" type="text" name="full_name" class="form-control" required>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6"><label class="form-label" for="phone">Телефон</label><input id="phone" type="tel" name="phone" class="form-control" placeholder="+79000000000" required></div>
+                <div class="col-md-6"><label class="form-label" for="email">Email</label><input id="email" type="email" name="email" class="form-control"></div>
+            </div>
+            <div class="mb-3 role-extra" data-role-fields="club coach">
+                <label class="form-label" for="invite">Пригласительный код</label>
+                <input id="invite" type="text" name="invite_code" class="form-control" placeholder="FED2024 или COACH2024">
+                <div class="form-text">Клуб может зарегистрироваться без кода. Тренеру нужен код клуба; для демо — COACH2024.</div>
+            </div>
+            <div class="mb-4"><label class="form-label" for="password">Пароль</label><input id="password" type="password" name="password" class="form-control" required minlength="6"><div class="form-text">Минимум 6 символов.</div></div>
+            <button type="submit" class="btn btn-primary w-100">Зарегистрироваться и открыть кабинет</button>
+        </form>
     </div>
 </div>
 {% endblock %}

@@ -1,53 +1,13 @@
 {% extends "base.html" %}
 {% block title %}Кабинет клуба — Tatsugi{% endblock %}
 {% block content %}
-<h3 class="mb-4">{{ club.name }} <small class="text-muted">({{ club.city }})</small></h3>
-
-<div class="row g-4 mb-4">
-    <div class="col-md-3">
-        <div class="card p-3 text-center">
-            <h3>{{ athletes_count }}</h3>
-            <p class="text-muted mb-0">Спортсменов</p>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card p-3 text-center">
-            <h3>{{ orders_count }}</h3>
-            <p class="text-muted mb-0">Заказов</p>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card p-3 text-center">
-            <h3>{{ club.discount_percent }}%</h3>
-            <p class="text-muted mb-0">Скидка родителям</p>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card p-3 text-center">
-            <h3>{{ coaches|length }}</h3>
-            <p class="text-muted mb-0">Тренеров</p>
-        </div>
-    </div>
+<div class="dashboard-head"><span class="eyebrow">Клуб · {{ club.city }}</span><h1>{{ club.name }}</h1><p class="text-muted mb-0">{% if club.federation %}{{ club.federation.name }}{% else %}Клуб пока не привязан к федерации{% endif %} · скидка родителям {{ club.discount_percent }}%</p></div>
+<div class="stats-row">
+    <div class="stat"><strong>{{ athletes_count }}</strong><span>Спортсменов</span></div>
+    <div class="stat"><strong>{{ coaches|length }}</strong><span>Тренеров</span></div>
+    <div class="stat"><strong>{{ orders_count }}</strong><span>Заказов</span></div>
+    <div class="stat"><strong>{{ club.discount_percent }}%</strong><span>Скидка родителям</span></div>
 </div>
-
-<div class="row g-2 mb-4">
-    <div class="col-auto"><a href="{{ url_for('club.athletes') }}" class="btn btn-primary">Спортсмены</a></div>
-    <div class="col-auto"><a href="{{ url_for('club.add_athlete') }}" class="btn btn-outline-primary">+ Добавить</a></div>
-    <div class="col-auto"><a href="{{ url_for('club.import_athletes') }}" class="btn btn-outline-primary">Импорт из CSV</a></div>
-    <div class="col-auto"><a href="{{ url_for('club.coaches') }}" class="btn btn-outline-secondary">Тренеры</a></div>
-</div>
-
-{% if orders %}
-<div class="card">
-    <div class="card-header">Последние заказы</div>
-    <ul class="list-group list-group-flush">
-        {% for order in orders %}
-        <li class="list-group-item d-flex justify-content-between">
-            <span>#{{ order.id[:8] }} — {{ order.items[0].name }}</span>
-            <span>{{ "%.0f"|format(order.total_amount) }} ₽</span>
-        </li>
-        {% endfor %}
-    </ul>
-</div>
-{% endif %}
+<div class="action-row"><a href="{{ url_for('club.add_athlete') }}" class="btn btn-primary">Добавить спортсмена</a><a href="{{ url_for('club.athletes') }}" class="btn btn-outline-primary">Все спортсмены</a><a href="{{ url_for('club.import_athletes') }}" class="btn btn-outline-secondary">Импорт CSV</a><a href="{{ url_for('club.coaches') }}" class="btn btn-outline-secondary">Тренеры</a></div>
+{% if orders %}<div class="card"><div class="card-header p-3">Последние заказы</div><ul class="list-group list-group-flush">{% for order in orders %}<li class="list-group-item d-flex justify-content-between gap-3 p-3"><span>#{{ order.id[:8] }} · {{ order.items[0].name }}<small class="d-block text-muted">Размер {{ order.items[0].size }} · {{ order.created_at.strftime('%d.%m.%Y') }}</small></span><strong>{{ "%.0f"|format(order.total_amount) }} ₽</strong></li>{% endfor %}</ul></div>{% else %}<div class="p-4 border"><h2 class="h5">Заказов пока нет</h2><p class="text-muted">Тренер может поделиться своей ссылкой с родителями — заказы появятся здесь автоматически.</p></div>{% endif %}
 {% endblock %}

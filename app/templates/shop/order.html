@@ -1,35 +1,37 @@
 {% extends "base.html" %}
 {% block title %}Оформление заказа — Tatsugi{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card p-4">
-            <h4 class="mb-4">Новый заказ</h4>
-            <form method="post">
-                <div class="mb-3">
-                    <label>Товар</label>
-                    <select name="product_id" class="form-select" required>
-                        {% for p in products %}
-                        <option value="{{ p.id }}">{{ p.name }} — {{ "%.0f"|format(p.price) }} ₽</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="row g-2 mb-3">
-                    <div class="col">
-                        <label>Размер</label>
-                        <input type="text" name="size" class="form-control" placeholder="150">
-                    </div>
-                    <div class="col">
-                        <label>Количество</label>
-                        <input type="number" name="qty" class="form-control" value="1" min="1">
-                    </div>
-                </div>
-                <div class="mb-3">
-                    <label>Код тренера (если есть)</label>
-                    <input type="text" name="referral_code" class="form-control" placeholder="COACH001">
-                </div>
-                <button type="submit" class="btn btn-danger w-100">Оформить заказ</button>
-            </form>
+<div class="page-heading"><div><span class="eyebrow">Демо-покупка</span><h1>Новый заказ</h1></div><p class="text-muted mb-0">Оплата не списывается</p></div>
+<div class="row g-4">
+    <div class="col-lg-7">
+        <form method="post" class="card p-4" data-order-form>
+            <div class="mb-3">
+                <label class="form-label" for="product">Товар</label>
+                <select id="product" name="product_id" class="form-select" required data-product-select>
+                    {% for p in products %}<option value="{{ p.id }}" data-price="{{ p.price }}" data-sizes="{{ p.sizes|join(',') }}" {% if selected_product and p.id == selected_product.id %}selected{% endif %}>{{ p.name }} — {{ "%.0f"|format(p.price) }} ₽</option>{% endfor %}
+                </select>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-sm-7"><label class="form-label" for="size">Размер</label><select id="size" name="size" class="form-select" required data-size-select></select></div>
+                <div class="col-sm-5"><label class="form-label" for="qty">Количество</label><input id="qty" type="number" name="qty" class="form-control" value="1" min="1" max="20" required data-order-qty></div>
+            </div>
+            <div class="mb-4">
+                <label class="form-label" for="referral">Код тренера</label>
+                <input id="referral" type="text" name="referral_code" class="form-control" value="{{ referral_code }}" placeholder="COACH001" data-referral-input>
+                <div class="form-text">Для демонстрации начислений используйте COACH001. Без кода скидка и бонусы не начисляются.</div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Подтвердить демо-заказ</button>
+        </form>
+    </div>
+    <div class="col-lg-5">
+        <div class="bonus-lab m-0 h-100">
+            <span class="eyebrow">Предварительный расчёт</span>
+            <h2>Кто что получит</h2>
+            <p>Расчёт обновляется при изменении товара, количества и кода.</p>
+            <div class="reward-balance">К оплате<br><strong class="fs-3" data-order-total>0 ₽</strong></div>
+            <div class="reward-balance">Скидка родителя<br><strong class="fs-4" data-order-discount>0 ₽</strong></div>
+            <div class="reward-balance">Федерации · 5%<br><strong class="fs-4" data-order-federation>0 ₽</strong></div>
+            <div class="reward-balance">Тренеру · 7%<br><strong class="fs-4" data-order-coach>0 ₽</strong></div>
         </div>
     </div>
 </div>

@@ -1,0 +1,67 @@
+document.addEventListener('DOMContentLoaded', () => {
+  const roleSelect = document.querySelector('[data-role-select]');
+  const roleFields = document.querySelectorAll('[data-role-fields]');
+  const updateRoleFields = () => {
+    if (!roleSelect) return;
+    roleFields.forEach((field) => {
+      const roles = field.dataset.roleFields.split(' ');
+      field.classList.toggle('is-visible', roles.includes(roleSelect.value));
+    });
+  };
+  if (roleSelect) {
+    roleSelect.addEventListener('change', updateRoleFields);
+    updateRoleFields();
+  }
+
+  const orderForm = document.querySelector('[data-order-form]');
+  if (orderForm) {
+    const productSelect = orderForm.querySelector('[data-product-select]');
+    const sizeSelect = orderForm.querySelector('[data-size-select]');
+    const qtyInput = orderForm.querySelector('[data-order-qty]');
+    const referralInput = orderForm.querySelector('[data-referral-input]');
+    const money = (value) => `${Math.round(value).toLocaleString('ru-RU')} ₽`;
+    const setText = (selector, value) => {
+      const element = document.querySelector(selector);
+      if (element) element.textContent = money(value);
+    };
+    const updateOrder = () => {
+      const option = productSelect.selectedOptions[0];
+      const price = Number(option?.dataset.price || 0);
+      const qty = Math.max(1, Number(qtyInput.value || 1));
+      const hasCoach = referralInput.value.trim().length > 0;
+      const subtotal = price * qty;
+      const discount = hasCoach ? subtotal * 0.1 : 0;
+      const total = subtotal - discount;
+      setText('[data-order-total]', total);
+      setText('[data-order-discount]', discount);
+      setText('[data-order-federation]', hasCoach ? total * 0.05 : 0);
+      setText('[data-order-coach]', hasCoach ? total * 0.07 : 0);
+    };
+    const updateSizes = () => {
+      const option = productSelect.selectedOptions[0];
+      const sizes = (option?.dataset.sizes || '').split(',').filter(Boolean);
+      sizeSelect.replaceChildren(...sizes.map((size) => new Option(size, size)));
+      updateOrder();
+    };
+    productSelect.addEventListener('change', updateSizes);
+    qtyInput.addEventListener('input', updateOrder);
+    referralInput.addEventListener('input', updateOrder);
+    updateSizes();
+  }
+
+  document.querySelectorAll('[data-copy-target]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const input = document.getElementById(button.dataset.copyTarget);
+      const feedback = document.querySelector(`[data-copy-feedback="${button.dataset.copyTarget}"]`);
+      if (!input) return;
+      try {
+        await navigator.clipboard.writeText(input.value);
+        if (feedback) feedback.textContent = 'Ссылка скопирована';
+      } catch (_) {
+        input.select();
+        document.execCommand('copy');
+        if (feedback) feedback.textContent = 'Ссылка выделена и скопирована';
+      }
+    });
+  });
+});

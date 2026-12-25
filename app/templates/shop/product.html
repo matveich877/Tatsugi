@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} — Tatsugi{% endblock %}
+{% block content %}
+<div class="row g-4 align-items-start">
+    <div class="col-lg-6">
+        <div class="product-visual" style="min-height: 320px;"><span>{{ product.sku }}</span><strong>T</strong></div>
+    </div>
+    <div class="col-lg-6">
+        <span class="eyebrow">{{ product.category_display }}</span>
+        <h1 class="section-title">{{ product.name }}</h1>
+        <p class="lead">{{ product.description }}</p>
+        <div class="product-price">{{ "%.0f"|format(product.price) }} ₽{% if product.old_price %}<s>{{ "%.0f"|format(product.old_price) }} ₽</s>{% endif %}</div>
+        {% if product.features %}<ul>{% for feature in product.features %}<li>{{ feature }}</li>{% endfor %}</ul>{% endif %}
+        <p><strong>Доступные размеры:</strong> {{ product.sizes|join(', ') }}</p>
+        <a href="{{ url_for('shop.create_order', product_id=product.id) }}" class="btn btn-primary">Оформить демо-заказ</a>
+        <a href="{{ url_for('shop.index') }}" class="btn btn-outline-secondary">Назад в каталог</a>
+    </div>
+</div>
+{% endblock %}

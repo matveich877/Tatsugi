@@ -11,10 +11,11 @@ login_manager = LoginManager()
 login_manager.login_view = 'auth.login'
 login_manager.login_message = 'Войдите для доступа к кабинету.'
 
+
 @login_manager.user_loader
 def load_user(user_id):
     from app.models import User
-    return User.query.get(user_id)
+    return db.session.get(User, user_id)
 
 
 def create_app():
@@ -22,6 +23,7 @@ def create_app():
     app.config['SECRET_KEY'] = os.environ.get('FLASK_SECRET_KEY', 'dev-key-change-me')
     app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL', 'sqlite:///tatsugi.db')
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+    app.config['MAX_CONTENT_LENGTH'] = 2 * 1024 * 1024
 
     db.init_app(app)
     login_manager.init_app(app)
@@ -49,35 +51,73 @@ def create_app():
 
     with app.app_context():
         db.create_all()
+        _ensure_sqlite_schema()
         _seed_demo_data()
 
     return app
 
 
+def _ensure_sqlite_schema():
+    """Безопасно добавляет новые поля в существующую SQLite-базу демо."""
+    if db.engine.dialect.name != 'sqlite':
+        return
+    from sqlalchemy import inspect, text
+    columns = {column['name'] for column in inspect(db.engine).get_columns('products')}
+    additions = {
+        'old_price': 'NUMERIC(10, 2)',
+        'description': 'TEXT',
+        'features': 'JSON',
+    }
+    with db.engine.begin() as connection:
+        for name, column_type in additions.items():
+            if name not in columns:
+                connection.execute(text(f'ALTER TABLE products ADD COLUMN {name} {column_type}'))
+
+
 def _seed_demo_data():
     from app.models import User, Federation, Club, Coach, Athlete, Product, InviteCode
 
+    products = [
+        dict(sku='GI-KATA-001', name='Кимоно ката Core', category='gi_kata', price=4500, old_price=4900,
+             sizes=['110', '120', '130', '140', '150', '160', '170', '180', '190'],
+             description='Плотное кимоно для уверенной работы в ката и регулярных тренировок.',
+             features=['Плотная хлопковая ткань', 'Усиленные швы', 'Размеры 110–190']),
+        dict(sku='GI-KUMITE-001', name='Кимоно кумитэ Pro', category='gi_kumite', price=6500, old_price=6900,
+             sizes=['140', '150', '160', '170', '180', '190'],
+             description='Лёгкое кимоно для скоростной работы и соревнований по кумитэ.',
+             features=['Лёгкая дышащая ткань', 'Свобода движений', 'Размеры 140–190']),
+        dict(sku='GI-KATA-JUNIOR', name='Кимоно Start для новичков', category='gi_kata', price=3900, old_price=None,
+             sizes=['100', '110', '120', '130', '140', '150'],
+             description='Первое кимоно для ребёнка: простое в уходе и комфортное на каждой тренировке.',
+             features=['Мягкая ткань', 'Белый пояс в комплекте', 'Детские размеры']),
+        dict(sku='BELT-WHITE', name='Пояс белый', category='belt', price=800, old_price=None,
+             sizes=['220', '240', '260', '280', '300'], description='Пояс для первых тренировок и аттестаций.',
+             features=['Плотная основа', 'Ровная строчка', 'Длина 220–300 см']),
+        dict(sku='BELT-BLACK', name='Пояс чёрный', category='belt', price=1200, old_price=None,
+             sizes=['260', '280', '300', '320'], description='Чёрный пояс с аккуратной фактурной строчкой.',
+             features=['Плотное плетение', 'Фактурная строчка', 'Длина 260–320 см']),
+        dict(sku='PROTECT-SET', name='Комплект защиты', category='protective', price=3500, old_price=3900,
+             sizes=['S', 'M', 'L', 'XL'], description='Базовый комплект защиты для тренировок в контакте.',
+             features=['Накладки на голень', 'Защита кисти', 'Размеры S–XL']),
+        dict(sku='T-SHIRT-001', name='Футболка Tatsugi', category='merch', price=1500, old_price=None,
+             sizes=['S', 'M', 'L', 'XL', 'XXL'], description='Футболка для спортсменов, тренеров и болельщиков.',
+             features=['Хлопок', 'Принт Tatsugi', 'Унисекс']),
+        dict(sku='HOODIE-001', name='Худи Tatsugi Team', category='merch', price=3500, old_price=3900,
+             sizes=['S', 'M', 'L', 'XL', 'XXL'], description='Тёплое худи для выездов и единого образа команды.',
+             features=['Мягкий футер', 'Карман-кенгуру', 'Подходит для нанесения эмблемы']),
+    ]
+
+    for item in products:
+        product = Product.query.filter_by(sku=item['sku']).first()
+        if product:
+            for key, value in item.items():
+                setattr(product, key, value)
+        else:
+            db.session.add(Product(**item))
+    db.session.commit()
+
     if User.query.first():
         return
-
-    products = [
-        Product(sku='GI-KATA-001', name='Кимоно ката Core', category='gi_kata', price=4500,
-                sizes='["110","120","130","140","150","160","170","180","190"]',
-                description='Лаконичное кимоно для тренировок и соревнований.'),
-        Product(sku='GI-KUMITE-001', name='Кимоно кумитэ Pro', category='gi_kumite', price=6500,
-                sizes='["150","160","170","180","190"]',
-                description='Профессиональное кимоно для кумитэ.'),
-        Product(sku='BELT-WHITE', name='Пояс белый', category='belt', price=800,
-                sizes='["220","240","260","280","300"]'),
-        Product(sku='BELT-BLACK', name='Пояс чёрный', category='belt', price=1200,
-                sizes='["280","300","320"]'),
-        Product(sku='PROTECT-SET', name='Комплект защиты', category='protective', price=3500,
-                sizes='["S","M","L","XL"]'),
-        Product(sku='T-SHIRT-001', name='Футболка Tatsugi', category='merch', price=1500,
-                sizes='["S","M","L","XL","XXL"]'),
-    ]
-    for p in products:
-        db.session.add(p)
 
     from werkzeug.security import generate_password_hash
     pwd = generate_password_hash('demo123')
@@ -90,7 +130,6 @@ def _seed_demo_data():
                       role='coach', full_name='Тренер Иванов')
     parent_user = User(phone='+79000000004', email='parent@tatsugi.ru', password_hash=pwd,
                        role='parent', full_name='Родитель Петрова')
-
     db.session.add_all([fed_user, club_user, coach_user, parent_user])
     db.session.flush()
 
@@ -99,17 +138,14 @@ def _seed_demo_data():
     db.session.add(federation)
     db.session.flush()
 
-    club = Club(federation_id=federation.id, user_id=club_user.id,
-                name='СК Вадо', city='Новокузнецк', invite_code='VADO2024',
-                discount_percent=10.0)
+    club = Club(federation_id=federation.id, user_id=club_user.id, name='СК Вадо', city='Новокузнецк',
+                invite_code='VADO2024', discount_percent=10.0)
     db.session.add(club)
     db.session.flush()
 
-    coach = Coach(club_id=club.id, user_id=coach_user.id,
-                  full_name='Иванов Сергей Петрович', referral_code='COACH001',
-                  referral_balance=3240)
+    coach = Coach(club_id=club.id, user_id=coach_user.id, full_name='Иванов Сергей Петрович',
+                  referral_code='COACH001', referral_balance=3240)
     db.session.add(coach)
-    db.session.flush()
 
     athletes = [
         Athlete(club_id=club.id, full_name='Иванов Алексей', birth_year=2015, height_cm=145,
@@ -119,15 +155,9 @@ def _seed_demo_data():
         Athlete(club_id=club.id, full_name='Сидоров Дмитрий', birth_year=2014, height_cm=152,
                 weight_kg=42, gi_size='160', belt_color='зелёный', parent_phone='+79130000003'),
     ]
-    for a in athletes:
-        db.session.add(a)
-
-    invites = [
+    db.session.add_all(athletes)
+    db.session.add_all([
         InviteCode(code='FED2024', federation_id=federation.id, type='club', max_uses=10),
         InviteCode(code='COACH2024', club_id=club.id, type='coach', max_uses=5),
-    ]
-    for inv in invites:
-        db.session.add(inv)
-
+    ])
     db.session.commit()
-    print('Демо-данные созданы')

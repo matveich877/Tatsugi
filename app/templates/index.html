@@ -1,64 +1,85 @@
 {% extends "base.html" %}
-{% block title %}TATSUGI — Экипировка для каратэ{% endblock %}
+{% block title %}TATSUGI — покупки экипируют сборную{% endblock %}
 {% block content %}
-<div class="hero-section">
-    <div class="container">
-        <div class="row align-items-center">
-            <div class="col-md-7">
-                <span class="demo-badge mb-3 d-inline-block">ДЕМО-ВЕРСИЯ</span>
-                <h1>Экипировка<br>для каратэ</h1>
-                <p class="lead mt-3">Платформа для федераций, клубов, тренеров и родителей.<br>Покупки клубов автоматически экипируют сборную.</p>
-            </div>
-        </div>
-    </div>
-</div>
+<section class="hero">
+    <span class="eyebrow">Демонстрационная платформа</span>
+    <h1 class="display-title">Покупки клубов экипируют сборную</h1>
+    <div class="hero-rule"></div>
+    <p class="lead">Единая система для федерации, клубов, тренеров и родителей. Скидка применяется сразу, а каждый заказ пополняет экипировочный фонд федерации.</p>
+    <p class="demo-note mt-4 mb-0">Выберите роль ниже — вход без пароля, заказы и оплата демонстрационные.</p>
+</section>
 
-<div class="container">
-    <div class="row g-4 mb-5">
-        <div class="col-12 text-center mb-3">
-            <h3>Войти как демо-пользователь</h3>
-            <p class="text-muted">Нажми на роль — и сразу попадёшь в кабинет</p>
+<section aria-labelledby="roles-title">
+    <span class="eyebrow">Быстрый вход</span>
+    <h2 class="section-title" id="roles-title">Посмотрите систему изнутри</h2>
+    <div class="role-grid">
+        <a href="{{ url_for('demo.login_as', role='federation') }}" class="role-link">
+            <span class="role-number">01 / ФЕДЕРАЦИЯ</span>
+            <h3>Фонд сборной</h3>
+            <p>Оборот сети, клубы, история бонусов и заказ экипировки.</p>
+            <span class="role-action">Открыть кабинет →</span>
+        </a>
+        <a href="{{ url_for('demo.login_as', role='club') }}" class="role-link">
+            <span class="role-number">02 / КЛУБ</span>
+            <h3>Спортсмены и заказы</h3>
+            <p>Список спортсменов, размеры, тренеры и история покупок.</p>
+            <span class="role-action">Открыть кабинет →</span>
+        </a>
+        <a href="{{ url_for('demo.login_as', role='coach') }}" class="role-link">
+            <span class="role-number">03 / ТРЕНЕР</span>
+            <h3>Ссылка и награда</h3>
+            <p>QR-код для родителей и 7% вознаграждения с заказов.</p>
+            <span class="role-action">Открыть кабинет →</span>
+        </a>
+        <a href="{{ url_for('demo.login_as', role='parent') }}" class="role-link">
+            <span class="role-number">04 / РОДИТЕЛЬ</span>
+            <h3>Покупка со скидкой</h3>
+            <p>Каталог, заказ по коду тренера и наглядные начисления.</p>
+            <span class="role-action">Перейти в каталог →</span>
+        </a>
+    </div>
+</section>
+
+<section class="bonus-lab" data-bonus-lab aria-labelledby="game-title">
+    <div class="bonus-lab-head">
+        <div>
+            <span class="eyebrow">Интерактивный расчёт</span>
+            <h2 id="game-title">Что даёт один заказ</h2>
+            <p>Двигайте сумму и запускайте покупку. В примере действует скидка клуба 10%, федерация получает 5% от оплаченной суммы, тренер — 7%.</p>
         </div>
-        
-        <div class="col-md-3">
-            <a href="{{ url_for('demo.login_as', role='federation') }}" class="text-decoration-none">
-                <div class="card p-4 text-center h-100">
-                    <h5>Федерация</h5>
-                    <p class="text-muted small">Дашборд, бонусы, приглашение клубов</p>
-                    <span class="btn btn-primary btn-sm mt-2">Войти</span>
-                </div>
-            </a>
-        </div>
-        
-        <div class="col-md-3">
-            <a href="{{ url_for('demo.login_as', role='club') }}" class="text-decoration-none">
-                <div class="card p-4 text-center h-100">
-                    <h5>Клуб</h5>
-                    <p class="text-muted small">Спортсмены, тренеры, заказы</p>
-                    <span class="btn btn-primary btn-sm mt-2">Войти</span>
-                </div>
-            </a>
-        </div>
-        
-        <div class="col-md-3">
-            <a href="{{ url_for('demo.login_as', role='coach') }}" class="text-decoration-none">
-                <div class="card p-4 text-center h-100">
-                    <h5>Тренер</h5>
-                    <p class="text-muted small">Реферальная ссылка, вознаграждение</p>
-                    <span class="btn btn-primary btn-sm mt-2">Войти</span>
-                </div>
-            </a>
-        </div>
-        
-        <div class="col-md-3">
-            <a href="{{ url_for('demo.login_as', role='parent') }}" class="text-decoration-none">
-                <div class="card p-4 text-center h-100">
-                    <h5>Родитель</h5>
-                    <p class="text-muted small">Каталог, заказы, скидки</p>
-                    <span class="btn btn-primary btn-sm mt-2">Войти</span>
-                </div>
-            </a>
+        <div class="amount-control">
+            <label for="orderAmount">Цена товара <output data-game-amount for="orderAmount">4 500 ₽</output></label>
+            <input id="orderAmount" data-game-slider type="range" min="1000" max="20000" step="500" value="4500" aria-label="Сумма заказа">
         </div>
     </div>
-</div>
+    <div class="bonus-track">
+        <div class="bonus-node" data-game-node>
+            <small>Родитель экономит</small>
+            <strong data-game-parent>450 ₽</strong>
+            <span>Скидка клуба 10%</span>
+        </div>
+        <div class="bonus-node" data-game-node>
+            <small>Федерация получает</small>
+            <strong data-game-federation>203 ₽</strong>
+            <span>В фонд экипировки сборной</span>
+        </div>
+        <div class="bonus-node" data-game-node>
+            <small>Тренер получает</small>
+            <strong data-game-coach>284 ₽</strong>
+            <span>Вознаграждение за рекомендацию</span>
+        </div>
+    </div>
+    <button type="button" class="btn btn-accent" data-game-start>Провести демо-покупку</button>
+    <p class="game-status" data-game-status aria-live="polite"></p>
+</section>
+
+<section class="how-section" aria-labelledby="how-title">
+    <span class="eyebrow">Логика платформы</span>
+    <h2 class="section-title" id="how-title">Три шага без скрытых условий</h2>
+    <div class="flow-strip">
+        <div class="flow-step"><strong>1. Тренер делится кодом</strong><p>Родитель переходит по ссылке или вводит код COACH001 при оформлении.</p></div>
+        <div class="flow-step"><strong>2. Система применяет скидку</strong><p>Клуб и федерация определяются автоматически по привязке тренера.</p></div>
+        <div class="flow-step"><strong>3. Бонусы появляются в кабинетах</strong><p>После демо-оплаты начисления сразу видны федерации и тренеру.</p></div>
+    </div>
+</section>
 {% endblock %}

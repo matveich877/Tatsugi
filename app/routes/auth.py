@@ -1,8 +1,9 @@
+import uuid
 from flask import Blueprint, render_template, redirect, url_for, flash, request
 from flask_login import login_user, logout_user, login_required, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 from app import db
-from app.models import User
+from app.models import User, Federation, Club, Coach, InviteCode
 
 auth_bp = Blueprint('auth', __name__)
 
@@ -15,18 +16,14 @@ def login():
     if request.method == 'POST':
         phone = request.form.get('phone', '').strip()
         password = request.form.get('password', '')
-        remember = bool(request.form.get('remember'))
-
         user = User.query.filter_by(phone=phone).first()
-
         if user and check_password_hash(user.password_hash, password):
-            login_user(user, remember=remember)
-            next_page = request.args.get('next')
-            if next_page:
+            login_user(user, remember=bool(request.form.get('remember')))
+            next_page = request.args.get('next', '')
+            if next_page.startswith('/') and not next_page.startswith('//'):
                 return redirect(next_page)
             return redirect(_dashboard_url(user.role))
-        else:
-            flash('Неверный телефон или пароль', 'danger')
+        flash('Неверный телефон или пароль', 'danger')
 
     return render_template('auth/login.html')
 
@@ -39,23 +36,65 @@ def register():
         password = request.form.get('password', '')
         role = request.form.get('role', 'parent')
         full_name = request.form.get('full_name', '').strip()
+        organization_name = request.form.get('organization_name', '').strip()
+        city = request.form.get('city', '').strip()
+        invite_code = request.form.get('invite_code', '').strip().upper()
 
+        if role not in {'parent', 'club', 'coach', 'federation'} or not full_name or len(password) < 6:
+            flash('Проверьте роль, ФИО и пароль (минимум 6 символов)', 'danger')
+            return render_template('auth/register.html'), 400
         if User.query.filter_by(phone=phone).first():
             flash('Пользователь с таким телефоном уже существует', 'danger')
-            return render_template('auth/register.html')
+            return render_template('auth/register.html'), 400
+        if role in {'club', 'federation'} and not organization_name:
+            flash('Укажите название клуба или федерации', 'danger')
+            return render_template('auth/register.html'), 400
 
-        user = User(
-            phone=phone,
-            email=email,
-            password_hash=generate_password_hash(password),
-            role=role,
-            full_name=full_name
-        )
-        db.session.add(user)
-        db.session.commit()
+        invite = None
+        if invite_code:
+            expected_type = 'coach' if role == 'coach' else 'club'
+            invite = InviteCode.query.filter_by(code=invite_code, type=expected_type, is_active=True).first()
+            if not invite or invite.used_count >= invite.max_uses:
+                flash('Пригласительный код не найден или уже использован', 'danger')
+                return render_template('auth/register.html'), 400
+        if role == 'coach' and not invite:
+            flash('Для регистрации тренера нужен код клуба. Для демо: COACH2024', 'danger')
+            return render_template('auth/register.html'), 400
 
-        flash('Регистрация успешна. Войдите.', 'success')
-        return redirect(url_for('auth.login'))
+        try:
+            user = User(phone=phone, email=email, password_hash=generate_password_hash(password),
+                        role=role, full_name=full_name)
+            db.session.add(user)
+            db.session.flush()
+
+            if role == 'federation':
+                db.session.add(Federation(user_id=user.id, name=organization_name, region=city))
+            elif role == 'club':
+                db.session.add(Club(
+                    user_id=user.id,
+                    federation_id=invite.federation_id if invite else None,
+                    name=organization_name,
+                    city=city,
+                    invite_code='CLUB' + uuid.uuid4().hex[:6].upper(),
+                    discount_percent=10.0,
+                ))
+            elif role == 'coach':
+                db.session.add(Coach(
+                    user_id=user.id,
+                    club_id=invite.club_id,
+                    full_name=full_name,
+                    referral_code='C' + uuid.uuid4().hex[:8].upper(),
+                ))
+            if invite:
+                invite.used_count += 1
+
+            db.session.commit()
+            login_user(user)
+            flash('Аккаунт и кабинет созданы', 'success')
+            return redirect(_dashboard_url(role))
+        except Exception:
+            db.session.rollback()
+            raise
 
     return render_template('auth/register.html')
 
@@ -73,6 +112,6 @@ def _dashboard_url(role):
         'federation': 'federation.dashboard',
         'club': 'club.dashboard',
         'coach': 'coach.dashboard',
-        'parent': 'shop.index'
+        'parent': 'shop.index',
     }
     return url_for(urls.get(role, 'index'))

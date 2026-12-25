@@ -3,64 +3,74 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#280c32">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
     <title>{% block title %}Tatsugi Platform{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
-    <style>
-        .navbar-brand { font-weight: 700; color: #c41e3a !important; }
-        .card { border: none; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
-        .btn-primary { background: #c41e3a; border-color: #c41e3a; }
-        .btn-primary:hover { background: #a01830; border-color: #a01830; }
-        .progress { height: 8px; }
-    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/game.css') }}">
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+    <nav class="navbar navbar-expand-lg navbar-dark site-nav" aria-label="Основная навигация">
         <div class="container">
-            <a class="navbar-brand" href="{{ url_for('index') }}">TATSUGI</a>
-            <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav">
+            <a class="navbar-brand wordmark" href="{{ url_for('index') }}">TATSUGI<span>PLATFORM</span></a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Открыть меню">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="nav">
-                <ul class="navbar-nav ms-auto">
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('shop.index') }}">Каталог</a></li>
                     {% if current_user.is_authenticated %}
-                        <li class="nav-item"><a class="nav-link" href="{{ url_for('shop.index') }}">Каталог</a></li>
                         {% if current_user.role == 'federation' %}
-                            <li class="nav-item"><a class="nav-link" href="{{ url_for('federation.dashboard') }}">Кабинет федерации</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('federation.dashboard') }}">Федерация</a></li>
                         {% elif current_user.role == 'club' %}
-                            <li class="nav-item"><a class="nav-link" href="{{ url_for('club.dashboard') }}">Кабинет клуба</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('club.dashboard') }}">Клуб</a></li>
                         {% elif current_user.role == 'coach' %}
-                            <li class="nav-item"><a class="nav-link" href="{{ url_for('coach.dashboard') }}">Кабинет тренера</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('coach.dashboard') }}">Тренер</a></li>
+                        {% elif current_user.role == 'parent' %}
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('shop.create_order') }}">Новый заказ</a></li>
                         {% endif %}
                         <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.logout') }}">Выйти</a></li>
                     {% else %}
                         <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">Войти</a></li>
-                        <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.register') }}">Регистрация</a></li>
+                        <li class="nav-item"><a class="btn btn-sm btn-accent ms-lg-2" href="{{ url_for('auth.register') }}">Регистрация</a></li>
                     {% endif %}
                 </ul>
             </div>
         </div>
     </nav>
 
-    <div class="container py-4">
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                    <div class="alert alert-{{ category }} alert-dismissible fade show">
-                        {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    <main class="site-main">
+        <div class="container py-4 py-lg-5">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-stack" aria-live="polite">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрыть"></button>
+                        </div>
+                    {% endfor %}
                     </div>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
+                {% endif %}
+            {% endwith %}
+            {% block content %}{% endblock %}
+        </div>
+    </main>
 
-        {% block content %}{% endblock %}
-    </div>
-
-    <footer class="text-center text-muted py-4 border-top">
-        <small>Tatsugi Platform — MVP для пилота</small>
+    <footer class="site-footer">
+        <div class="container d-flex flex-column flex-md-row justify-content-between gap-2">
+            <strong>TATSUGI</strong>
+            <span>Демонстрационная платформа · оплата и доставка не выполняются</span>
+        </div>
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/game.js') }}" defer></script>
 </body>
 </html>

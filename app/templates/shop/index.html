@@ -1,19 +1,27 @@
 {% extends "base.html" %}
 {% block title %}Каталог — Tatsugi{% endblock %}
 {% block content %}
-<h3 class="mb-4">Каталог экипировки</h3>
-<div class="row g-4">
+<div class="page-heading">
+    <div><span class="eyebrow">Витрина демо</span><h1>Экипировка Tatsugi</h1></div>
+    <p class="text-muted mb-0">8 позиций · цены для демонстрации механики</p>
+</div>
+<div class="catalog-grid">
     {% for product in products %}
-    <div class="col-md-4">
-        <div class="card h-100">
-            <div class="card-body">
-                <span class="badge bg-secondary mb-2">{{ product.category }}</span>
-                <h5>{{ product.name }}</h5>
-                <p class="text-danger fs-4">{{ "%.0f"|format(product.price) }} ₽</p>
-                <a href="{{ url_for('shop.create_order') }}" class="btn btn-primary w-100">Заказать</a>
+    <article class="product-card">
+        <a class="product-visual text-decoration-none" href="{{ url_for('shop.product_detail', product_id=product.id) }}" aria-label="Подробнее: {{ product.name }}">
+            <span>{{ product.sku }}</span><strong>{{ '%02d'|format(loop.index) }}</strong>
+        </a>
+        <div class="product-body">
+            <span class="eyebrow mb-0">{{ product.category_display }}</span>
+            <h2>{{ product.name }}</h2>
+            <p class="product-description">{{ product.description }}</p>
+            <div class="product-price">{{ "%.0f"|format(product.price) }} ₽{% if product.old_price %}<s>{{ "%.0f"|format(product.old_price) }} ₽</s>{% endif %}</div>
+            <div class="product-actions">
+                <a href="{{ url_for('shop.create_order', product_id=product.id) }}" class="btn btn-primary">Оформить заказ</a>
+                <a href="{{ url_for('shop.product_detail', product_id=product.id) }}" class="btn btn-outline-secondary" aria-label="О товаре {{ product.name }}"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
             </div>
         </div>
-    </div>
+    </article>
     {% endfor %}
 </div>
 {% endblock %}

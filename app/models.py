@@ -40,13 +40,24 @@ class Federation(db.Model):
     clubs = db.relationship('Club', backref='federation', lazy='dynamic')
 
     @property
+    def current_status(self):
+        turnover = float(self.annual_turnover or 0)
+        if turnover >= 700000:
+            return 'platinum'
+        if turnover >= 300000:
+            return 'gold'
+        if turnover >= 100000:
+            return 'silver'
+        return 'bronze'
+
+    @property
     def status_display(self):
-        return {'bronze': 'Bronze', 'silver': 'Silver', 'gold': 'Gold', 'platinum': 'Platinum'}[self.status]
+        return {'bronze': 'Bronze', 'silver': 'Silver', 'gold': 'Gold', 'platinum': 'Platinum'}[self.current_status]
 
     @property
     def next_status_target(self):
         targets = {'bronze': 100000, 'silver': 300000, 'gold': 700000, 'platinum': None}
-        return targets[self.status]
+        return targets[self.current_status]
 
 
 class Club(db.Model):
@@ -89,7 +100,7 @@ class Coach(db.Model):
 
     @property
     def referral_link(self):
-        return f'https://tatsugi.ru/t/{self.referral_code}'
+        return f'https://tatsugi.onrender.com/shop/t/{self.referral_code}'
 
     @property
     def orders_count(self):
@@ -119,8 +130,21 @@ class Product(db.Model):
     name = db.Column(db.String(255), nullable=False)
     category = db.Column(db.Enum('gi_kata', 'gi_kumite', 'belt', 'protective', 'merch', name='product_categories'))
     price = db.Column(db.Numeric(10, 2), nullable=False)
-    sizes = db.Column(db.JSON)  # ["110", "120", ...]
+    old_price = db.Column(db.Numeric(10, 2))
+    sizes = db.Column(db.JSON)
+    description = db.Column(db.Text)
+    features = db.Column(db.JSON)
     is_active = db.Column(db.Boolean, default=True)
+
+    @property
+    def category_display(self):
+        return {
+            'gi_kata': 'Ката',
+            'gi_kumite': 'Кумитэ',
+            'belt': 'Пояса',
+            'protective': 'Защита',
+            'merch': 'Мерч',
+        }.get(self.category, 'Экипировка')
 
 
 class Order(db.Model):
@@ -131,11 +155,15 @@ class Order(db.Model):
     coach_id = db.Column(db.String(36), db.ForeignKey('coaches.id'))
     club_id = db.Column(db.String(36), db.ForeignKey('clubs.id'))
     federation_id = db.Column(db.String(36), db.ForeignKey('federations.id'))
-    items = db.Column(db.JSON, nullable=False)  # [{product_id, name, qty, price, size}]
+    items = db.Column(db.JSON, nullable=False)
     total_amount = db.Column(db.Numeric(10, 2), nullable=False)
     discount_amount = db.Column(db.Numeric(10, 2), default=0)
     status = db.Column(db.Enum('pending', 'paid', 'shipped', 'delivered', 'cancelled', name='order_status'), default='pending')
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    coach = db.relationship('Coach', backref='orders')
+    club = db.relationship('Club', backref='orders')
+    federation = db.relationship('Federation', backref='orders')
 
 
 class FederationBonusLog(db.Model):

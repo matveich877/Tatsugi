@@ -1,0 +1,45 @@
+.bonus-lab {
+  margin: 48px 0;
+  padding: clamp(24px, 4vw, 44px);
+  background: #280c32;
+  color: #fff8fb;
+}
+.bonus-lab-head { display: grid; grid-template-columns: 1.25fr .75fr; gap: 32px; align-items: end; }
+.bonus-lab h2 { margin-bottom: 12px; font-size: clamp(1.8rem, 4vw, 3rem); }
+.bonus-lab p { color: #dfcedf; }
+.amount-control label { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 14px; font-weight: 600; }
+.amount-control output { color: #ff7b7b; font-size: 1.35rem; }
+.amount-control input { width: 100%; min-height: 44px; accent-color: #ff4a4a; cursor: pointer; }
+.bonus-track { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 28px 0; }
+.bonus-node { position: relative; min-width: 0; padding: 20px; border: 1px solid #684a6e; background: #32133d; transition: background-color .22s ease, border-color .22s ease, transform .22s ease; }
+.bonus-node.is-active { border-color: #ff7b7b; background: #4b2355; transform: translateY(-4px); }
+.bonus-node.is-complete { border-color: #a88aaf; }
+.bonus-node small { display: block; margin-bottom: 20px; color: #cdb9d0; font-size: .72rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+.bonus-node strong { display: block; overflow-wrap: anywhere; color: #ff8d8d; font-size: clamp(1.45rem, 3vw, 2.15rem); line-height: 1.15; }
+.bonus-node span { display: block; margin-top: 8px; color: #eadfea; font-size: .86rem; }
+.bonus-lab .btn { width: fit-content; }
+.game-status { min-height: 26px; margin: 14px 0 0; color: #f3e6f3 !important; }
+
+.reward-scene { margin: 28px 0; padding: clamp(22px, 4vw, 40px); background: #280c32; color: #fff8fb; }
+.reward-scene h2 { font-size: clamp(1.7rem, 3vw, 2.6rem); }
+.reward-scene > p { color: #dfcedf; }
+.reward-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin-top: 24px; background: #684a6e; border: 1px solid #684a6e; }
+.reward-item { padding: 24px; background: #32133d; }
+.reward-item small { display: block; min-height: 44px; color: #d9c9dc; }
+.reward-number { display: block; margin-top: 16px; color: #ff8d8d; font-size: clamp(1.6rem, 4vw, 2.65rem); font-weight: 700; line-height: 1.1; }
+.reward-item.is-revealed { animation: reward-pop .28s ease-out both; }
+.reward-balance { margin-top: 18px; padding-top: 18px; border-top: 1px solid #684a6e; color: #eadfea; }
+.success-mark { display: inline-flex; width: 64px; height: 64px; align-items: center; justify-content: center; margin-bottom: 20px; border: 2px solid #ff4a4a; border-radius: 50%; color: #ff7070; font-size: 2rem; }
+.order-meta { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 20px 0; color: #746976; }
+.order-meta strong { color: #281d2a; }
+
+@keyframes reward-pop {
+  from { opacity: .6; transform: scale(.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+@media (max-width: 767px) {
+  .bonus-lab-head { grid-template-columns: 1fr; }
+  .bonus-track, .reward-grid { grid-template-columns: 1fr; }
+  .bonus-node small, .reward-item small { min-height: 0; margin-bottom: 8px; }
+  .bonus-node { padding: 16px; }
+}

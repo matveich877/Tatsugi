@@ -1,14 +1,23 @@
 {% extends "base.html" %}
 {% block title %}Заказ оформлен — Tatsugi{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6 text-center">
-        <div class="card p-5">
-            <i class="bi bi-check-circle-fill text-success display-1"></i>
-            <h4 class="mt-3">Заказ #{{ order.id[:8] }} оформлен!</h4>
-            <p class="text-muted">Сумма: {{ "%.0f"|format(order.total_amount) }} ₽</p>
-            <a href="{{ url_for('shop.index') }}" class="btn btn-primary">Вернуться в каталог</a>
-        </div>
+<div class="success-mark"><i class="bi bi-check-lg" aria-hidden="true"></i></div>
+<span class="eyebrow">Демо-оплата подтверждена</span>
+<h1 class="section-title">Заказ #{{ order.id[:8] }} оформлен</h1>
+<div class="order-meta"><span>Товар: <strong>{{ order.items[0].name }}</strong></span><span>Размер: <strong>{{ order.items[0].size }}</strong></span><span>Сумма: <strong>{{ "%.0f"|format(order.total_amount) }} ₽</strong></span></div>
+
+<section class="reward-scene" data-reward-scene aria-labelledby="reward-title">
+    <h2 id="reward-title">Покупка сработала на всю команду</h2>
+    <p>Начисления уже сохранены в демо-базе. Ниже — результат именно этого заказа.</p>
+    <div class="reward-grid">
+        <div class="reward-item"><small>Родитель сэкономил на клубной скидке</small><strong class="reward-number" data-reward-value="{{ rewards.discount }}">{{ "%.0f"|format(rewards.discount) }} ₽</strong></div>
+        <div class="reward-item"><small>Федерация получила в фонд сборной</small><strong class="reward-number" data-reward-value="{{ rewards.federation }}">{{ "%.0f"|format(rewards.federation) }} ₽</strong></div>
+        <div class="reward-item"><small>Тренер получил вознаграждение</small><strong class="reward-number" data-reward-value="{{ rewards.coach }}">{{ "%.0f"|format(rewards.coach) }} ₽</strong></div>
     </div>
+    {% if order.federation %}<div class="reward-balance">Новый баланс фонда федерации: <strong>{{ "%.0f"|format(rewards.federation_balance) }} ₽</strong>. При заказе для сборной бренд добавляет 50% к списываемым бонусам.</div>{% else %}<div class="reward-balance">Заказ оформлен без кода тренера, поэтому бонусы федерации и тренера не начислялись.</div>{% endif %}
+</section>
+<div class="action-row">
+    <a href="{{ url_for('shop.index') }}" class="btn btn-primary">Вернуться в каталог</a>
+    {% if current_user.role == 'federation' %}<a href="{{ url_for('federation.dashboard') }}" class="btn btn-outline-secondary">Открыть кабинет</a>{% elif current_user.role == 'coach' %}<a href="{{ url_for('coach.dashboard') }}" class="btn btn-outline-secondary">Открыть кабинет</a>{% endif %}
 </div>
 {% endblock %}
