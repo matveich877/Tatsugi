@@ -1,0 +1,23 @@
+/* Shareable registration invitations */
+.invite-panel { padding: clamp(22px, 3vw, 32px); border: 1px solid var(--line); background: var(--surface); }
+.invite-panel-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, .8fr); gap: 24px; align-items: end; margin-bottom: 12px; }
+.invite-panel-head h2 { margin: 0; font-size: clamp(1.45rem, 2.5vw, 2rem); }
+.invite-panel-head > p { margin: 0; color: var(--muted); font-size: .88rem; }
+.invite-row { padding: 18px 0 4px; border-top: 1px solid var(--line); }
+.invite-row + .invite-row { margin-top: 14px; }
+.invite-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 10px; }
+.invite-meta span { color: var(--muted); font-size: .82rem; }
+.invite-row.is-used { opacity: .72; }
+.invite-row .input-group { max-width: 1050px; }
+.invite-row .form-control { min-width: 0; font-size: .88rem; }
+.invite-row .btn:disabled { transform: none; }
+
+@media (max-width: 767px) {
+  .invite-panel-head { grid-template-columns: 1fr; gap: 12px; }
+}
+@media (max-width: 575px) {
+  .invite-panel { padding: 20px; }
+  .invite-row .input-group { flex-direction: column; gap: 8px; }
+  .invite-row .input-group > .form-control, .invite-row .input-group > .btn { width: 100%; border-radius: 3px !important; }
+  .invite-row .btn { white-space: normal; }
+}

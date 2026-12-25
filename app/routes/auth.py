@@ -96,7 +96,18 @@ def register():
             db.session.rollback()
             raise
 
-    return render_template('auth/register.html')
+    invite_code = request.args.get('invite', '').strip().upper()
+    invited_role = None
+    invite_error = None
+    if invite_code:
+        invite = InviteCode.query.filter_by(code=invite_code, is_active=True).first()
+        if invite and invite.used_count < invite.max_uses:
+            invited_role = invite.type
+        else:
+            invite_error = 'Эта ссылка-приглашение недействительна или уже использована. Запросите новую ссылку у клуба или федерации.'
+
+    return render_template('auth/register.html', invite_code=invite_code,
+                           invited_role=invited_role, invite_error=invite_error)
 
 
 @auth_bp.route('/logout')

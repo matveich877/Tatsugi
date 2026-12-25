@@ -1,9 +1,10 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, request
 from flask_login import login_required, current_user
 from app import db
-from app.models import Federation, Club, Order, FederationBonusLog, Product
+from app.models import Federation, Club, Order, FederationBonusLog, Product, InviteCode
 from functools import wraps
 from decimal import Decimal, ROUND_HALF_UP
+import uuid
 
 federation_bp = Blueprint('federation', __name__)
 
@@ -78,15 +79,21 @@ def dashboard():
 def clubs():
     federation = Federation.query.filter_by(user_id=current_user.id).first_or_404()
     clubs_list = federation.clubs.all()
-    return render_template('federation/clubs.html', federation=federation, clubs=clubs_list)
+    invites = InviteCode.query.filter_by(federation_id=federation.id, type='club')        .order_by(InviteCode.created_at.desc()).all()
+    return render_template('federation/clubs.html', federation=federation, clubs=clubs_list, invites=invites)
 
 
 @federation_bp.route('/invite-club', methods=['POST'])
 @federation_required
 def invite_club():
     federation = Federation.query.filter_by(user_id=current_user.id).first_or_404()
-    # В реальности: генерация уникальной ссылки и отправка
-    flash('Ссылка-приглашение для клуба создана. Отправьте её председателю клуба.', 'success')
+    code = 'CLB' + uuid.uuid4().hex[:9].upper()
+    while InviteCode.query.filter_by(code=code).first():
+        code = 'CLB' + uuid.uuid4().hex[:9].upper()
+    invite = InviteCode(code=code, federation_id=federation.id, type='club', max_uses=1)
+    db.session.add(invite)
+    db.session.commit()
+    flash('Ссылка для клуба создана. Скопируйте её и отправьте председателю клуба.', 'success')
     return redirect(url_for('federation.clubs'))
 
 

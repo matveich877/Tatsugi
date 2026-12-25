@@ -1,10 +1,11 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, request
 from flask_login import login_required, current_user
 from app import db
-from app.models import Club, Athlete, Coach, Order
+from app.models import Club, Athlete, Coach, Order, InviteCode
 from functools import wraps
 import csv
 import io
+import uuid
 
 club_bp = Blueprint('club', __name__)
 
@@ -137,13 +138,19 @@ def import_athletes():
 def coaches():
     club = Club.query.filter_by(user_id=current_user.id).first_or_404()
     coaches_list = club.coaches.all()
-    return render_template('club/coaches.html', club=club, coaches=coaches_list)
+    invites = InviteCode.query.filter_by(club_id=club.id, type='coach')        .order_by(InviteCode.created_at.desc()).all()
+    return render_template('club/coaches.html', club=club, coaches=coaches_list, invites=invites)
 
 
 @club_bp.route('/coaches/invite', methods=['POST'])
 @club_required
 def invite_coach():
     club = Club.query.filter_by(user_id=current_user.id).first_or_404()
-    # В реальности: создание тренера, генерация реферального кода, отправка SMS
-    flash('Приглашение тренеру отправлено', 'success')
+    code = 'TRN' + uuid.uuid4().hex[:9].upper()
+    while InviteCode.query.filter_by(code=code).first():
+        code = 'TRN' + uuid.uuid4().hex[:9].upper()
+    invite = InviteCode(code=code, club_id=club.id, type='coach', max_uses=1)
+    db.session.add(invite)
+    db.session.commit()
+    flash('Ссылка для тренера создана. Скопируйте её и отправьте тренеру.', 'success')
     return redirect(url_for('club.coaches'))

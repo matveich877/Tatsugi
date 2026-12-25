@@ -8,6 +8,33 @@
     </form>
 </div>
 
+<section class="invite-panel mb-4" aria-labelledby="coach-invites-title">
+    <div class="invite-panel-head">
+        <div>
+            <span class="eyebrow">Приглашения</span>
+            <h2 id="coach-invites-title">Ссылки для регистрации тренеров</h2>
+        </div>
+        <p>Нажмите «Пригласить тренера», скопируйте новую ссылку и отправьте её в мессенджере. Роль и код подставятся автоматически.</p>
+    </div>
+    {% for invite in invites %}
+    {% set target_id = 'coach-invite-' ~ loop.index %}
+    {% set available = invite.is_active and invite.used_count < invite.max_uses %}
+    <div class="invite-row {% if not available %}is-used{% endif %}">
+        <div class="invite-meta">
+            <code>{{ invite.code }}</code>
+            <span>{{ 'Доступна' if available else 'Использована' }} · регистраций: {{ invite.used_count }} из {{ invite.max_uses }}</span>
+        </div>
+        <div class="input-group">
+            <input type="text" class="form-control" id="{{ target_id }}" value="{{ url_for('auth.register', invite=invite.code, _external=True) }}" readonly aria-label="Ссылка-приглашение {{ invite.code }}">
+            <button type="button" class="btn btn-outline-primary" data-copy-target="{{ target_id }}" {% if not available %}disabled{% endif %}>Копировать ссылку</button>
+        </div>
+        <div class="copy-feedback" data-copy-feedback="{{ target_id }}" aria-live="polite"></div>
+    </div>
+    {% else %}
+    <p class="text-muted mb-0">Здесь появится первая ссылка после нажатия кнопки «Пригласить тренера».</p>
+    {% endfor %}
+</section>
+
 {% if coaches %}
 <div class="card">
     <table class="table mb-0">

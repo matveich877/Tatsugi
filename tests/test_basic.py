@@ -1,6 +1,6 @@
 import pytest
 from app import create_app, db
-from app.models import User, Product, Federation, Coach, Club, Order
+from app.models import User, Product, Federation, Coach, Club, Order, InviteCode
 
 
 @pytest.fixture
@@ -246,3 +246,76 @@ def test_production_home_is_a_separate_storefront_not_relabelled_demo(client):
     assert 'Подключите клуб к единой системе' in production_html
     assert 'data-bonus-lab' not in production_html
     assert 'Выбрать демо-роль' not in production_html
+
+
+
+def test_federation_creates_persistent_club_invitation_link(client):
+    client.get('/demo/login/federation')
+    federation = Federation.query.first()
+
+    rv = client.post('/federation/invite-club', follow_redirects=True)
+
+    assert rv.status_code == 200
+    invite = InviteCode.query.filter_by(federation_id=federation.id, type='club')        .filter(InviteCode.code.like('CLB%')).one()
+    html = rv.data.decode('utf-8')
+    assert invite.max_uses == 1
+    assert invite.used_count == 0
+    assert f'/auth/register?invite={invite.code}' in html
+    assert 'Скопируйте её и отправьте председателю клуба' in html
+    assert 'data-copy-target="club-invite-1"' in html
+
+
+def test_club_creates_persistent_coach_invitation_link(client):
+    client.get('/demo/login/club')
+    club = Club.query.first()
+
+    rv = client.post('/club/coaches/invite', follow_redirects=True)
+
+    assert rv.status_code == 200
+    invite = InviteCode.query.filter_by(club_id=club.id, type='coach')        .filter(InviteCode.code.like('TRN%')).one()
+    html = rv.data.decode('utf-8')
+    assert invite.max_uses == 1
+    assert f'/auth/register?invite={invite.code}' in html
+    assert 'Скопируйте её и отправьте тренеру' in html
+    assert 'data-copy-target="coach-invite-1"' in html
+
+
+def test_invitation_link_prefills_role_and_code(client):
+    client.get('/demo/login/club')
+    club = Club.query.first()
+    client.post('/club/coaches/invite')
+    invite = InviteCode.query.filter_by(club_id=club.id, type='coach')        .filter(InviteCode.code.like('TRN%')).one()
+    client.get('/auth/logout')
+
+    rv = client.get(f'/auth/register?invite={invite.code}')
+    html = rv.data.decode('utf-8')
+
+    assert rv.status_code == 200
+    assert '<option value="coach" selected>Тренер</option>' in html
+    assert f'value="{invite.code}" readonly' in html
+    assert 'Роль и код уже заполнены' in html
+
+
+def test_coach_can_register_from_new_invitation_and_use_is_counted(client):
+    client.get('/demo/login/club')
+    club = Club.query.first()
+    client.post('/club/coaches/invite')
+    invite = InviteCode.query.filter_by(club_id=club.id, type='coach')        .filter(InviteCode.code.like('TRN%')).one()
+    client.get('/auth/logout')
+
+    rv = client.post('/auth/register', data={
+        'role': 'coach',
+        'full_name': 'Тренер По Ссылке',
+        'phone': '+79999999997',
+        'email': 'invited-coach@test.local',
+        'password': 'secret1',
+        'invite_code': invite.code,
+    }, follow_redirects=True)
+
+    assert rv.status_code == 200
+    user = User.query.filter_by(phone='+79999999997').one()
+    coach = Coach.query.filter_by(user_id=user.id).one()
+    assert coach.club_id == club.id
+    assert invite.used_count == 1
+    reused = client.get(f'/auth/register?invite={invite.code}')
+    assert 'недействительна или уже использована' in reused.data.decode('utf-8')
