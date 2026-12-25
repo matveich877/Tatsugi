@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Настройки клуба — Tatsugi{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7 col-xl-6">
+        <span class="eyebrow">Настройки кабинета</span>
+        <h1 class="section-title">Название клуба</h1>
+        <p class="text-muted mb-4">Новое название будет отображаться в кабинетах клуба, тренеров и федерации.</p>
+        <form method="post" class="card p-4">
+            <div class="mb-4">
+                <label class="form-label" for="clubName">Название</label>
+                <input id="clubName" type="text" name="name" class="form-control" value="{{ club.name }}" minlength="2" maxlength="255" required>
+                <div class="form-text">Например: СК «Вадо» или Каратэ-клуб «Восток».</div>
+            </div>
+            <div class="action-row mb-0">
+                <button type="submit" class="btn btn-primary">Сохранить название</button>
+                <a href="{{ url_for('club.dashboard') }}" class="btn btn-outline-secondary">Отмена</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -39,6 +39,22 @@ def dashboard():
                            orders_count=Order.query.filter_by(club_id=club.id).count())
 
 
+@club_bp.route('/settings', methods=['GET', 'POST'])
+@club_required
+def settings():
+    club = Club.query.filter_by(user_id=current_user.id).first_or_404()
+    if request.method == 'POST':
+        name = request.form.get('name', '').strip()
+        if len(name) < 2 or len(name) > 255:
+            flash('Название клуба должно содержать от 2 до 255 символов', 'danger')
+            return render_template('club/settings.html', club=club), 400
+        club.name = name
+        db.session.commit()
+        flash('Название клуба обновлено', 'success')
+        return redirect(url_for('club.dashboard'))
+    return render_template('club/settings.html', club=club)
+
+
 @club_bp.route('/athletes')
 @club_required
 def athletes():

@@ -31,7 +31,8 @@
                             <li class="nav-item"><a class="nav-link" href="{{ url_for('club.dashboard') }}">Клуб</a></li>
                         {% elif current_user.role == 'coach' %}
                             <li class="nav-item"><a class="nav-link" href="{{ url_for('coach.dashboard') }}">Тренер</a></li>
-                        {% elif current_user.role == 'parent' %}
+                        {% endif %}
+                        {% if current_user.role in ['parent', 'club', 'coach'] %}
                             <li class="nav-item"><a class="nav-link" href="{{ url_for('shop.create_order') }}">Новый заказ</a></li>
                         {% endif %}
                         <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.logout') }}">Выйти</a></li>

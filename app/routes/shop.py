@@ -1,9 +1,30 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, request
-from flask_login import login_required
+from flask_login import login_required, current_user
 from app import db
-from app.models import Product, Order, Coach, FederationBonusLog
+from app.models import Product, Order, Coach, Club, FederationBonusLog
 
 shop_bp = Blueprint('shop', __name__)
+
+
+def _purchase_context():
+    """Определяет участников заказа по текущей роли пользователя."""
+    coach = None
+    club = None
+    automatic = False
+    if current_user.role == 'coach':
+        coach = Coach.query.filter_by(user_id=current_user.id).first_or_404()
+        club = coach.club
+        automatic = True
+    elif current_user.role == 'club':
+        club = Club.query.filter_by(user_id=current_user.id).first_or_404()
+        automatic = True
+    return {
+        'coach': coach,
+        'club': club,
+        'federation': club.federation if club else None,
+        'automatic': automatic,
+        'discount_percent': float(club.discount_percent) if club else 10.0,
+    }
 
 
 @shop_bp.route('/')
@@ -26,7 +47,9 @@ def create_order():
     products = Product.query.filter_by(is_active=True).order_by(Product.category, Product.price).all()
     selected_id = request.values.get('product_id', '')
     selected_product = next((p for p in products if p.id == selected_id), products[0] if products else None)
-    referral_code = request.values.get('referral_code', 'COACH001').strip().upper()
+    context = _purchase_context()
+    default_code = context['coach'].referral_code if context['coach'] else ('COACH001' if current_user.role == 'parent' else '')
+    referral_code = request.values.get('referral_code', default_code).strip().upper()
 
     if request.method == 'POST':
         if not selected_product:
@@ -40,19 +63,22 @@ def create_order():
         if qty < 1 or qty > 20:
             flash('Количество должно быть от 1 до 20', 'danger')
             return render_template('shop/order.html', products=products, selected_product=selected_product,
-                                   referral_code=referral_code), 400
+                                   referral_code=referral_code, order_context=context), 400
         if not size:
             flash('Выберите размер', 'danger')
             return render_template('shop/order.html', products=products, selected_product=selected_product,
-                                   referral_code=referral_code), 400
+                                   referral_code=referral_code, order_context=context), 400
 
-        coach = Coach.query.filter_by(referral_code=referral_code).first() if referral_code else None
-        if referral_code and not coach:
-            flash('Код тренера не найден. Проверьте код или оставьте поле пустым.', 'danger')
-            return render_template('shop/order.html', products=products, selected_product=selected_product,
-                                   referral_code=referral_code), 400
+        coach = context['coach']
+        club = context['club']
+        if not context['automatic']:
+            coach = Coach.query.filter_by(referral_code=referral_code).first() if referral_code else None
+            if referral_code and not coach:
+                flash('Код тренера не найден. Проверьте код или оставьте поле пустым.', 'danger')
+                return render_template('shop/order.html', products=products, selected_product=selected_product,
+                                       referral_code=referral_code, order_context=context), 400
+            club = coach.club if coach else None
 
-        club = coach.club if coach else None
         federation = club.federation if club else None
         unit_discount = float(selected_product.price) * float(club.discount_percent) / 100 if club else 0
         total = round((float(selected_product.price) - unit_discount) * qty, 2)
@@ -79,22 +105,24 @@ def create_order():
             bonus = round(total * 0.05, 2)
             federation.bonus_balance = float(federation.bonus_balance or 0) + bonus
             federation.annual_turnover = float(federation.annual_turnover or 0) + total
+            buyer_names = {'club': 'клуба', 'coach': 'тренера', 'parent': 'родителя'}
+            buyer = buyer_names.get(current_user.role, 'участника')
             db.session.add(FederationBonusLog(
                 federation_id=federation.id,
                 order_id=order.id,
                 amount=bonus,
                 type='accrual',
-                comment=f'5% с заказа #{order.id[:8]}',
+                comment=f'5% с заказа {buyer} #{order.id[:8]}',
             ))
         if coach:
             coach.referral_balance = float(coach.referral_balance or 0) + round(total * 0.07, 2)
 
         db.session.commit()
-        flash('Демо-заказ оформлен. Бонусы начислены.', 'success')
+        flash('Демо-заказ оформлен. Бонусы начислены.' if federation else 'Демо-заказ оформлен.', 'success')
         return redirect(url_for('shop.order_success', order_id=order.id))
 
     return render_template('shop/order.html', products=products, selected_product=selected_product,
-                           referral_code=referral_code)
+                           referral_code=referral_code, order_context=context)
 
 
 @shop_bp.route('/order/<order_id>')

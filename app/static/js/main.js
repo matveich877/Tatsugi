@@ -28,13 +28,20 @@ document.addEventListener('DOMContentLoaded', () => {
       const option = productSelect.selectedOptions[0];
       const price = Number(option?.dataset.price || 0);
       const qty = Math.max(1, Number(qtyInput.value || 1));
-      const hasCoach = referralInput.value.trim().length > 0;
+      const automaticClub = orderForm.dataset.hasClub === 'true';
+      const automaticFederation = orderForm.dataset.hasFederation === 'true';
+      const automaticCoach = orderForm.dataset.autoCoach === 'true';
+      const hasReferral = referralInput ? referralInput.value.trim().length > 0 : false;
+      const hasClub = automaticClub || hasReferral;
+      const hasFederation = automaticFederation || hasReferral;
+      const hasCoach = automaticCoach || (!automaticClub && hasReferral);
+      const discountPercent = automaticClub ? Number(orderForm.dataset.discountPercent || 0) : 10;
       const subtotal = price * qty;
-      const discount = hasCoach ? subtotal * 0.1 : 0;
+      const discount = hasClub ? subtotal * discountPercent / 100 : 0;
       const total = subtotal - discount;
       setText('[data-order-total]', total);
       setText('[data-order-discount]', discount);
-      setText('[data-order-federation]', hasCoach ? total * 0.05 : 0);
+      setText('[data-order-federation]', hasFederation ? total * 0.05 : 0);
       setText('[data-order-coach]', hasCoach ? total * 0.07 : 0);
     };
     const updateSizes = () => {
@@ -45,7 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     productSelect.addEventListener('change', updateSizes);
     qtyInput.addEventListener('input', updateOrder);
-    referralInput.addEventListener('input', updateOrder);
+    if (referralInput) referralInput.addEventListener('input', updateOrder);
     updateSizes();
   }
 
