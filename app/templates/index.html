@@ -2,11 +2,23 @@
 {% block title %}TATSUGI — покупки экипируют сборную{% endblock %}
 {% block content %}
 <section class="hero">
-    <span class="eyebrow">Демонстрационная платформа</span>
-    <h1 class="display-title">Покупки клубов экипируют сборную</h1>
-    <div class="hero-rule"></div>
-    <p class="lead">Единая система для федерации, клубов, тренеров и родителей. Скидка применяется сразу, а каждый заказ пополняет экипировочный фонд федерации.</p>
-    <p class="demo-note mt-4 mb-0">Выберите роль ниже — вход без пароля, заказы и оплата демонстрационные.</p>
+    <div class="hero-grid">
+        <div class="hero-copy">
+            <span class="eyebrow">Демонстрационная платформа</span>
+            <h1 class="display-title">Покупки клубов экипируют сборную</h1>
+            <div class="hero-rule"></div>
+            <p class="lead">Единая система для федерации, клубов, тренеров и родителей. Скидка применяется сразу, а каждый заказ пополняет экипировочный фонд федерации.</p>
+            <div class="hero-actions">
+                <a href="{{ url_for('shop.index') }}" class="btn btn-accent">Открыть каталог</a>
+                <a href="#roles-title" class="btn btn-outline-secondary">Выбрать демо-роль</a>
+            </div>
+            <p class="demo-note mt-4 mb-0">Вход без пароля, заказы и оплата демонстрационные.</p>
+        </div>
+        <figure class="hero-brand">
+            <img src="{{ url_for('static', filename='brand/logo-vertical-light.svg') }}" alt="Tatsugi — одеяние дракона" width="285" height="385">
+            <figcaption>Дракон внутри тебя</figcaption>
+        </figure>
+    </div>
 </section>
 
 <section aria-labelledby="roles-title">

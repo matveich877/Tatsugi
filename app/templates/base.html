@@ -3,21 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#280c32">
+    <meta name="theme-color" content="#411448">
     <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
     <title>{% block title %}Tatsugi Platform{% endblock %}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/game.css') }}">
 </head>
 <body>
+    <a class="skip-link" href="#main-content">К основному содержанию</a>
     <nav class="navbar navbar-expand-lg navbar-dark site-nav" aria-label="Основная навигация">
         <div class="container">
-            <a class="navbar-brand wordmark" href="{{ url_for('index') }}">TATSUGI<span>PLATFORM</span></a>
+            <a class="navbar-brand brand-lockup" href="{{ url_for('index') }}" aria-label="Tatsugi — на главную">
+                <img src="{{ url_for('static', filename='brand/logo-horizontal-light.svg') }}" alt="Tatsugi" width="152" height="80">
+                <span class="brand-platform">Platform</span>
+            </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Открыть меню">
                 <span class="navbar-toggler-icon"></span>
             </button>
@@ -45,7 +49,7 @@
         </div>
     </nav>
 
-    <main class="site-main">
+    <main class="site-main" id="main-content">
         <div class="container py-4 py-lg-5">
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% if messages %}
@@ -65,7 +69,10 @@
 
     <footer class="site-footer">
         <div class="container d-flex flex-column flex-md-row justify-content-between gap-2">
-            <strong>TATSUGI</strong>
+            <div class="footer-brand">
+                <img src="{{ url_for('static', filename='brand/logo-horizontal-light.svg') }}" alt="Tatsugi" width="116" height="61">
+                <strong>ОДЕЯНИЕ ДРАКОНА</strong>
+            </div>
             <span>Демонстрационная платформа · оплата и доставка не выполняются</span>
         </div>
     </footer>
