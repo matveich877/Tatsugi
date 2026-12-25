@@ -63,6 +63,13 @@ def create_app():
 
     @app.route('/')
     def index():
+        if session.get('interface_mode') == 'production':
+            from app.models import Product
+            preferred_skus = ['GI-KATA-001', 'GI-KUMITE-001', 'GI-KATA-JUNIOR', 'PROTECT-SET']
+            products = Product.query.filter(Product.is_active, Product.sku.in_(preferred_skus)).all()
+            products_by_sku = {product.sku: product for product in products}
+            featured_products = [products_by_sku[sku] for sku in preferred_skus if sku in products_by_sku]
+            return render_template('home_production.html', featured_products=featured_products)
         return render_template('index.html')
 
     with app.app_context():

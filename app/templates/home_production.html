@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}TATSUGI — кимоно и экипировка для каратэ{% endblock %}
+{% block content %}
+<section class="storefront-hero">
+    <div class="storefront-hero-copy">
+        <span class="eyebrow">Кимоно и экипировка для каратэ</span>
+        <h1>Своя форма.<br>Общая команда.</h1>
+        <p>Экипировка для спортсменов, клубные заказы и партнёрская система, в которой каждая покупка помогает экипировать сборную.</p>
+        <div class="hero-actions">
+            <a href="{{ url_for('shop.index') }}" class="btn btn-accent">Выбрать экипировку</a>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-outline-secondary">Подключить клуб</a>
+        </div>
+    </div>
+    <div class="storefront-hero-brand">
+        <img src="{{ url_for('static', filename='brand/logo-vertical-light.svg') }}" alt="Tatsugi — одеяние дракона" width="260" height="351">
+        <span>Для тренировок · соревнований · команды</span>
+    </div>
+</section>
+
+<div class="storefront-assurances" aria-label="Преимущества покупки">
+    <div><strong>100–190</strong><span>размеры кимоно для детей и взрослых</span></div>
+    <div><strong>10%</strong><span>клубная скидка по коду тренера</span></div>
+    <div><strong>+50%</strong><span>добавляет Tatsugi к бонусам сборной</span></div>
+</div>
+
+<section class="storefront-section" aria-labelledby="categories-title">
+    <div class="storefront-section-head">
+        <div><span class="eyebrow">Каталог</span><h2 id="categories-title">Экипировка под вашу задачу</h2></div>
+        <a href="{{ url_for('shop.index') }}">Все товары →</a>
+    </div>
+    <div class="category-tiles">
+        <a href="{{ url_for('shop.index') }}" class="category-tile"><span>01</span><h3>Кимоно для ката</h3><p>Плотная посадка и усиленные швы для уверенной работы.</p><strong>Core и Start →</strong></a>
+        <a href="{{ url_for('shop.index') }}" class="category-tile"><span>02</span><h3>Кимоно для кумитэ</h3><p>Лёгкая ткань и свобода движений для скоростной работы.</p><strong>Линейка Pro →</strong></a>
+        <a href="{{ url_for('shop.index') }}" class="category-tile"><span>03</span><h3>Пояса и защита</h3><p>Базовая экипировка для тренировок и аттестаций.</p><strong>Собрать комплект →</strong></a>
+        <a href="{{ url_for('shop.index') }}" class="category-tile"><span>04</span><h3>Командная форма</h3><p>Футболки и худи для спортсменов, тренеров и болельщиков.</p><strong>Для всего клуба →</strong></a>
+    </div>
+</section>
+
+<section class="storefront-section" aria-labelledby="featured-title">
+    <div class="storefront-section-head">
+        <div><span class="eyebrow">Выбор спортсменов</span><h2 id="featured-title">Готовые комплекты для зала</h2></div>
+        <p>Цены указаны без клубной скидки</p>
+    </div>
+    <div class="featured-products">
+        {% for product in featured_products %}
+        <article class="product-card">
+            <a class="product-visual text-decoration-none" href="{{ url_for('shop.product_detail', product_id=product.id) }}" aria-label="Подробнее: {{ product.name }}"><span>{{ product.sku }}</span><strong>{{ '%02d'|format(loop.index) }}</strong></a>
+            <div class="product-body">
+                <span class="eyebrow mb-0">{{ product.category_display }}</span>
+                <h3>{{ product.name }}</h3>
+                <p class="product-description">{{ product.description }}</p>
+                <div class="product-price">{{ "%.0f"|format(product.price) }} ₽{% if product.old_price %}<s>{{ "%.0f"|format(product.old_price) }} ₽</s>{% endif %}</div>
+                <a href="{{ url_for('shop.create_order', product_id=product.id) }}" class="btn btn-primary w-100">Оформить заказ</a>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="partnership-panel" aria-labelledby="partnership-title">
+    <div class="partnership-intro">
+        <span class="eyebrow">Партнёрская программа</span>
+        <h2 id="partnership-title">Клуб покупает.<br>Сборная получает экипировку.</h2>
+        <p>Система автоматически связывает покупателя, тренера, клуб и федерацию. Никаких отдельных отчётов и ручных начислений.</p>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-accent">Стать участником</a>
+    </div>
+    <div class="partnership-equation">
+        <div><small>Покупатель</small><strong>−10%</strong><span>клубная скидка применяется сразу</span></div>
+        <div><small>Федерация</small><strong>+5%</strong><span>заказ пополняет фонд экипировки</span></div>
+        <div><small>Тренер</small><strong>+7%</strong><span>вознаграждение за рекомендацию</span></div>
+        <p><strong>Tatsugi добавляет 50%</strong> к бонусам, которые федерация использует на экипировку сборной.</p>
+    </div>
+</section>
+
+<section class="production-fund" aria-labelledby="production-fund-title">
+    <div>
+        <span class="eyebrow">Прозрачный результат</span>
+        <h2 id="production-fund-title">Не абстрактные баллы,<br>а форма для спортсменов</h2>
+        <p>В кабинете федерация видит, сколько кимоно или комплектов защиты уже может получить сборная. Можно выбрать товар, размер и количество — вклад федерации и бренда рассчитается автоматически.</p>
+        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary">Войти в кабинет федерации</a>
+    </div>
+    <div class="production-fund-example">
+        <small>ФОНД СБОРНОЙ</small>
+        <strong>7 <span>из 10 кимоно</span></strong>
+        <div class="progress" aria-label="Пример: 7 из 10 кимоно"><div class="progress-bar" style="width:70%"></div></div>
+        <p>Осталось экипировать ещё трёх спортсменов</p>
+    </div>
+</section>
+
+<section class="storefront-section" aria-labelledby="services-title">
+    <div class="storefront-section-head"><div><span class="eyebrow">Единый кабинет</span><h2 id="services-title">У каждого участника — свой инструмент</h2></div></div>
+    <div class="participant-services">
+        <div><span>Федерация</span><h3>Экипировочный фонд</h3><p>Клубы и заказы сети, товарный эквивалент бонусов, заявки на экипировку сборной.</p></div>
+        <div><span>Клуб</span><h3>Спортсмены и размеры</h3><p>База спортсменов, импорт списков, история заказов и прямые закупки со скидкой.</p></div>
+        <div><span>Тренер</span><h3>Ссылка и вознаграждение</h3><p>Персональный QR-код, автоматическая привязка родителей и статистика начислений.</p></div>
+        <div><span>Родитель</span><h3>Покупка без сложностей</h3><p>Понятный каталог, размеры, клубная скидка и видимый вклад в экипировку сборной.</p></div>
+    </div>
+</section>
+
+<section class="storefront-cta">
+    <div><span class="eyebrow">Tatsugi для команды</span><h2>Подключите клуб к единой системе</h2><p>Регистрация занимает несколько минут. После этого можно добавить спортсменов, пригласить тренеров и оформить первый заказ.</p></div>
+    <a href="{{ url_for('auth.register') }}" class="btn btn-accent">Создать кабинет</a>
+</section>
+{% endblock %}

@@ -164,7 +164,7 @@ def test_interface_switch_opens_production_preview_and_returns_to_demo(client):
     html = rv.data.decode('utf-8')
     assert rv.status_code == 200
     assert 'Предпросмотр рабочей версии' in html
-    assert 'Возможности платформы' in html
+    assert 'Экипировка под вашу задачу' in html
     assert 'Быстрый вход' not in html
 
     rv = client.get('/interface/demo?next=/', follow_redirects=True)
@@ -229,3 +229,20 @@ def test_federation_product_order_rejects_insufficient_fund(client):
     })
     assert rv.status_code == 400
     assert float(federation.bonus_balance) == pytest.approx(balance_before)
+
+
+def test_production_home_is_a_separate_storefront_not_relabelled_demo(client):
+    demo_html = client.get('/').data.decode('utf-8')
+    assert 'data-bonus-lab' in demo_html
+    assert 'Выбрать демо-роль' in demo_html
+
+    client.get('/interface/production')
+    production_html = client.get('/').data.decode('utf-8')
+    assert 'Своя форма.' in production_html
+    assert 'Экипировка под вашу задачу' in production_html
+    assert 'Готовые комплекты для зала' in production_html
+    assert 'Клуб покупает.' in production_html
+    assert 'Не абстрактные баллы' in production_html
+    assert 'Подключите клуб к единой системе' in production_html
+    assert 'data-bonus-lab' not in production_html
+    assert 'Выбрать демо-роль' not in production_html
