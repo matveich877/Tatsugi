@@ -1,5 +1,5 @@
 import os
-from flask import Flask
+from flask import Flask, render_template, redirect, url_for, request, session
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager
 from dotenv import load_dotenv
@@ -44,9 +44,25 @@ def create_app():
     app.register_blueprint(admin_bp, url_prefix='/admin')
     app.register_blueprint(demo_bp, url_prefix='/demo')
 
+    @app.context_processor
+    def interface_context():
+        mode = session.get('interface_mode', 'demo')
+        if mode not in ('demo', 'production'):
+            mode = 'demo'
+        return {'interface_mode': mode, 'is_demo': mode == 'demo'}
+
+    @app.route('/interface/<mode>')
+    def switch_interface(mode):
+        if mode not in ('demo', 'production'):
+            return redirect(url_for('index'))
+        session['interface_mode'] = mode
+        next_url = request.args.get('next', '')
+        if next_url.startswith('/') and not next_url.startswith('//'):
+            return redirect(next_url)
+        return redirect(url_for('index'))
+
     @app.route('/')
     def index():
-        from flask import render_template
         return render_template('index.html')
 
     with app.app_context():

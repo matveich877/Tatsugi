@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, request
+from flask import Blueprint, render_template, redirect, url_for, flash, request, session
 from flask_login import login_required, current_user
 from app import db
 from app.models import Product, Order, Coach, Club, FederationBonusLog
@@ -118,7 +118,11 @@ def create_order():
             coach.referral_balance = float(coach.referral_balance or 0) + round(total * 0.07, 2)
 
         db.session.commit()
-        flash('Демо-заказ оформлен. Бонусы начислены.' if federation else 'Демо-заказ оформлен.', 'success')
+        is_demo = session.get('interface_mode', 'demo') == 'demo'
+        if is_demo:
+            flash('Демо-заказ оформлен. Бонусы начислены.' if federation else 'Демо-заказ оформлен.', 'success')
+        else:
+            flash('Заказ оформлен. Скидка и начисления сохранены.' if federation else 'Заказ оформлен.', 'success')
         return redirect(url_for('shop.order_success', order_id=order.id))
 
     return render_template('shop/order.html', products=products, selected_product=selected_product,
@@ -139,7 +143,13 @@ def order_success(order_id):
         'federation_balance': float(order.federation.bonus_balance) if order.federation else 0,
         'coach_balance': float(order.coach.referral_balance) if order.coach else 0,
     }
-    return render_template('shop/order_success.html', order=order, rewards=rewards)
+    primary_product = Product.query.filter_by(sku='GI-KATA-001', is_active=True).first()
+    federation_equipment = {
+        'name': primary_product.name,
+        'quantity': int(float(order.federation.bonus_balance or 0) // float(primary_product.price)),
+    } if order.federation and primary_product else None
+    return render_template('shop/order_success.html', order=order, rewards=rewards,
+                           federation_equipment=federation_equipment)
 
 
 @shop_bp.route('/t/<referral_code>')

@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, request
+from flask import Blueprint, render_template, redirect, url_for, flash, request, session
 from flask_login import login_user, current_user
 from app.models import User
 
@@ -8,6 +8,7 @@ demo_bp = Blueprint('demo', __name__)
 @demo_bp.route('/login/<role>')
 def login_as(role):
     """Мгновенный вход как демо-пользователь."""
+    session['interface_mode'] = 'demo'
     if current_user.is_authenticated:
         return redirect(_dashboard_url(current_user.role))
 

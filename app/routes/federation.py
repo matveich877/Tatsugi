@@ -1,8 +1,9 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, request
 from flask_login import login_required, current_user
 from app import db
-from app.models import Federation, Club, Order, FederationBonusLog
+from app.models import Federation, Club, Order, FederationBonusLog, Product
 from functools import wraps
+from decimal import Decimal, ROUND_HALF_UP
 
 federation_bp = Blueprint('federation', __name__)
 
@@ -39,13 +40,37 @@ def dashboard():
     # Последние бонусы
     recent_bonuses = FederationBonusLog.query.filter_by(federation_id=federation.id)        .order_by(FederationBonusLog.created_at.desc()).limit(5).all()
 
+    # Товарный эквивалент фонда. Бренд добавляет 50% при оформлении заказа.
+    preferred_skus = ['GI-KATA-001', 'GI-KUMITE-001', 'GI-KATA-JUNIOR', 'PROTECT-SET']
+    products = Product.query.filter(Product.is_active, Product.sku.in_(preferred_skus)).all()
+    products_by_sku = {product.sku: product for product in products}
+    balance = Decimal(federation.bonus_balance or 0)
+    fund_options = []
+    for sku in preferred_skus:
+        product = products_by_sku.get(sku)
+        if product:
+            price = Decimal(product.price)
+            fund_options.append({
+                'product': product,
+                'quantity': int(balance // price),
+                'with_match': int((balance * Decimal('1.5')) // price),
+            })
+    goal_quantity = 10
+    goal_price = Decimal(fund_options[0]['product'].price) if fund_options else Decimal(0)
+    goal_total = goal_price * goal_quantity
+    goal_progress = min(100, int(balance / goal_total * 100)) if goal_total else 0
+
     return render_template('federation/dashboard.html',
                            federation=federation,
                            clubs_count=clubs_count,
                            orders_count=orders_count,
                            monthly_turnover=monthly_turnover,
                            progress=progress,
-                           recent_bonuses=recent_bonuses)
+                           recent_bonuses=recent_bonuses,
+                           fund_options=fund_options,
+                           primary_fund=fund_options[0] if fund_options else None,
+                           goal_quantity=goal_quantity,
+                           goal_progress=goal_progress)
 
 
 @federation_bp.route('/clubs')
@@ -77,40 +102,55 @@ def bonus_log():
 @federation_required
 def spend():
     federation = Federation.query.filter_by(user_id=current_user.id).first_or_404()
+    products = Product.query.filter_by(is_active=True).order_by(Product.category, Product.price).all()
+    selected_id = request.values.get('product_id', '')
+    selected_product = next((p for p in products if p.id == selected_id), products[0] if products else None)
+
+    def render_form(status=200):
+        return render_template('federation/spend.html', federation=federation, products=products,
+                               selected_product=selected_product), status
 
     if request.method == 'POST':
-        amount = float(request.form.get('amount', 0))
-        comment = request.form.get('comment', '')
+        try:
+            quantity = int(request.form.get('qty', 1))
+        except (TypeError, ValueError):
+            quantity = 0
+        size = request.form.get('size', '').strip()
+        comment = request.form.get('comment', '').strip()
+        if not selected_product or quantity < 1 or quantity > 20 or not size:
+            flash('Выберите товар, размер и количество от 1 до 20', 'danger')
+            return render_form(400)
+        if selected_product.sizes and size not in selected_product.sizes:
+            flash('Выбранный размер недоступен для этого товара', 'danger')
+            return render_form(400)
 
-        if amount <= 0:
-            flash('Введите корректную сумму', 'danger')
-        elif amount > float(federation.bonus_balance):
-            flash('Недостаточно бонусов', 'danger')
-        else:
-            # Списание
-            log = FederationBonusLog(
-                federation_id=federation.id,
-                amount=-amount,
-                type='spend',
-                comment=comment or 'Заказ экипировки для сборной'
-            )
-            federation.bonus_balance -= amount
+        order_value = (Decimal(selected_product.price) * quantity).quantize(Decimal('0.01'))
+        federation_share = (order_value / Decimal('1.5')).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+        brand_share = order_value - federation_share
+        balance = Decimal(federation.bonus_balance or 0)
+        if federation_share > balance:
+            shortage = federation_share - balance
+            flash(f'Для этого заказа не хватает {shortage:.2f} ₽ бонусов. Уменьшите количество или выберите другой товар.', 'danger')
+            return render_form(400)
 
-            # Матчинг бренда 50%
-            match_amount = amount * 0.5
-            match_log = FederationBonusLog(
-                federation_id=federation.id,
-                amount=match_amount,
-                type='match',
-                comment='Матчинг бренда +50%'
-            )
-            federation.bonus_balance += match_amount
+        description = f'{quantity} × {selected_product.name}, размер {size}'
+        if comment:
+            description += f' · {comment}'
+        db.session.add(FederationBonusLog(
+            federation_id=federation.id,
+            amount=-federation_share,
+            type='spend',
+            comment=f'Заказ для сборной: {description}',
+        ))
+        db.session.add(FederationBonusLog(
+            federation_id=federation.id,
+            amount=brand_share,
+            type='match',
+            comment=f'Вклад Tatsugi в этот заказ: {brand_share:.2f} ₽',
+        ))
+        federation.bonus_balance = balance - federation_share
+        db.session.commit()
+        flash(f'Заказ на {order_value:.2f} ₽ оформлен: федерация использовала {federation_share:.2f} ₽ бонусов, Tatsugi добавил {brand_share:.2f} ₽.', 'success')
+        return redirect(url_for('federation.dashboard'))
 
-            db.session.add(log)
-            db.session.add(match_log)
-            db.session.commit()
-
-            flash(f'Заказ оформлен. Списано {amount:.0f} ₽, матчинг бренда +{match_amount:.0f} ₽', 'success')
-            return redirect(url_for('federation.dashboard'))
-
-    return render_template('federation/spend.html', federation=federation)
+    return render_form()

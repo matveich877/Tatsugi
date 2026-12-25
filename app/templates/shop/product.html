@@ -12,7 +12,7 @@
         <div class="product-price">{{ "%.0f"|format(product.price) }} ₽{% if product.old_price %}<s>{{ "%.0f"|format(product.old_price) }} ₽</s>{% endif %}</div>
         {% if product.features %}<ul>{% for feature in product.features %}<li>{{ feature }}</li>{% endfor %}</ul>{% endif %}
         <p><strong>Доступные размеры:</strong> {{ product.sizes|join(', ') }}</p>
-        <a href="{{ url_for('shop.create_order', product_id=product.id) }}" class="btn btn-primary">Оформить демо-заказ</a>
+        <a href="{{ url_for('shop.create_order', product_id=product.id) }}" class="btn btn-primary">{{ 'Оформить демо-заказ' if is_demo else 'Оформить заказ' }}</a>
         <a href="{{ url_for('shop.index') }}" class="btn btn-outline-secondary">Назад в каталог</a>
     </div>
 </div>

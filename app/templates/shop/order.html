@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Оформление заказа — Tatsugi{% endblock %}
 {% block content %}
-<div class="page-heading"><div><span class="eyebrow">Демо-покупка</span><h1>Новый заказ</h1></div><p class="text-muted mb-0">Оплата не списывается</p></div>
+<div class="page-heading"><div><span class="eyebrow">{{ 'Демо-покупка' if is_demo else 'Оформление заказа' }}</span><h1>Новый заказ</h1></div><p class="text-muted mb-0">{{ 'Оплата не списывается' if is_demo else 'Скидка и начисления рассчитываются автоматически' }}</p></div>
 <div class="row g-4">
     <div class="col-lg-7">
         <form method="post" class="card p-4" data-order-form data-has-club="{{ 'true' if order_context.club else 'false' }}" data-has-federation="{{ 'true' if order_context.federation else 'false' }}" data-auto-coach="{{ 'true' if order_context.coach else 'false' }}" data-discount-percent="{{ order_context.discount_percent }}">
@@ -24,10 +24,11 @@
             <div class="mb-4">
                 <label class="form-label" for="referral">Код тренера</label>
                 <input id="referral" type="text" name="referral_code" class="form-control" value="{{ referral_code }}" placeholder="COACH001" data-referral-input>
-                <div class="form-text">Для демонстрации начислений используйте COACH001. Без кода скидка и бонусы не начисляются.</div>
+                <div class="form-text">{% if is_demo %}Для демонстрации начислений используйте COACH001. {% endif %}Без кода скидка и бонусы не начисляются.</div>
             </div>
             {% endif %}
-            <button type="submit" class="btn btn-primary w-100">Подтвердить демо-заказ</button>
+            <button type="submit" class="btn btn-primary w-100">{{ 'Подтвердить демо-заказ' if is_demo else 'Подтвердить заказ' }}</button>
+            {% if not is_demo %}<div class="form-text mt-3 text-center">Предпросмотр: списание средств не выполняется до подключения платёжного модуля.</div>{% endif %}
         </form>
     </div>
     <div class="col-lg-5">

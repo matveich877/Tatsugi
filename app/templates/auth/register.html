@@ -32,7 +32,7 @@
             <div class="mb-3 role-extra" data-role-fields="club coach">
                 <label class="form-label" for="invite">Пригласительный код</label>
                 <input id="invite" type="text" name="invite_code" class="form-control" placeholder="FED2024 или COACH2024">
-                <div class="form-text">Клуб может зарегистрироваться без кода. Тренеру нужен код клуба; для демо — COACH2024.</div>
+                <div class="form-text">Клуб может зарегистрироваться без кода. Тренеру нужен код клуба.{% if is_demo %} Для демо — COACH2024.{% endif %}</div>
             </div>
             <div class="mb-4"><label class="form-label" for="password">Пароль</label><input id="password" type="password" name="password" class="form-control" required minlength="6"><div class="form-text">Минимум 6 символов.</div></div>
             <button type="submit" class="btn btn-primary w-100">Зарегистрироваться и открыть кабинет</button>

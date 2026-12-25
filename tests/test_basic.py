@@ -157,3 +157,75 @@ def test_coach_direct_order_accrues_all_bonuses(client):
     assert float(order.total_amount) == 4050
     assert float(federation.bonus_balance) == pytest.approx(federation_before + 4050 * 0.05)
     assert float(coach.referral_balance) == pytest.approx(coach_before + 4050 * 0.07)
+
+
+def test_interface_switch_opens_production_preview_and_returns_to_demo(client):
+    rv = client.get('/interface/production?next=/', follow_redirects=True)
+    html = rv.data.decode('utf-8')
+    assert rv.status_code == 200
+    assert 'Предпросмотр рабочей версии' in html
+    assert 'Возможности платформы' in html
+    assert 'Быстрый вход' not in html
+
+    rv = client.get('/interface/demo?next=/', follow_redirects=True)
+    html = rv.data.decode('utf-8')
+    assert 'Быстрый вход' in html
+    assert 'Посмотрите систему изнутри' in html
+
+
+def test_production_catalog_and_login_hide_demo_labels(client):
+    client.get('/interface/production')
+    catalog = client.get('/shop/').data.decode('utf-8')
+    login = client.get('/auth/login').data.decode('utf-8')
+    assert 'Официальная экипировка' in catalog
+    assert 'Витрина демо' not in catalog
+    assert 'Пароль: demo123' not in login
+
+
+def test_federation_dashboard_shows_equipment_instead_of_only_money(client):
+    client.get('/demo/login/federation')
+    rv = client.get('/federation/dashboard')
+    html = rv.data.decode('utf-8')
+    assert rv.status_code == 200
+    assert 'Цель: 10 × Кимоно ката Core' in html
+    assert '3 <span>из 10 комплектов</span>' in html
+    assert 'до <strong>5 комплектов</strong>' in html
+    assert 'Выбрать экипировку' in html
+
+
+def test_federation_product_order_uses_correct_brand_match(client):
+    client.get('/demo/login/federation')
+    federation = Federation.query.first()
+    product = Product.query.filter_by(sku='GI-KATA-001').first()
+    balance_before = float(federation.bonus_balance)
+
+    rv = client.post('/federation/spend', data={
+        'product_id': product.id,
+        'size': '150',
+        'qty': '2',
+        'comment': 'Сборная',
+    }, follow_redirects=True)
+
+    assert rv.status_code == 200
+    # Товар стоит 9000: федерация платит 6000, бренд добавляет 3000.
+    assert float(federation.bonus_balance) == pytest.approx(balance_before - 6000)
+    from app.models import FederationBonusLog
+    spend_log = FederationBonusLog.query.filter_by(type='spend').order_by(FederationBonusLog.created_at.desc()).first()
+    match_log = FederationBonusLog.query.filter_by(type='match').order_by(FederationBonusLog.created_at.desc()).first()
+    assert float(spend_log.amount) == -6000
+    assert float(match_log.amount) == 3000
+    assert '2 × Кимоно ката Core' in spend_log.comment
+
+
+def test_federation_product_order_rejects_insufficient_fund(client):
+    client.get('/demo/login/federation')
+    federation = Federation.query.first()
+    product = Product.query.filter_by(sku='GI-KUMITE-001').first()
+    balance_before = float(federation.bonus_balance)
+    rv = client.post('/federation/spend', data={
+        'product_id': product.id,
+        'size': '150',
+        'qty': '10',
+    })
+    assert rv.status_code == 400
+    assert float(federation.bonus_balance) == pytest.approx(balance_before)

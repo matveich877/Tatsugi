@@ -3,23 +3,46 @@
 {% block content %}
 <div class="dashboard-head d-flex flex-column flex-md-row justify-content-between gap-3">
     <div><span class="eyebrow">Федерация · {{ federation.status_display }}</span><h1>{{ federation.name }}</h1><p class="text-muted mb-0">{{ federation.region }} · покупки сети пополняют фонд сборной</p></div>
-    <a href="{{ url_for('federation.spend') }}" class="btn btn-primary align-self-start">Заказать для сборной</a>
+    <a href="{{ url_for('federation.spend') }}" class="btn btn-primary align-self-start">Выбрать экипировку</a>
 </div>
 <div class="stats-row">
-    <div class="stat"><strong>{{ "%.0f"|format(federation.bonus_balance) }} ₽</strong><span>Экипировочный фонд</span></div>
+    <div class="stat stat-equipment">{% if primary_fund %}<strong>{{ primary_fund.quantity }}</strong><span>× {{ primary_fund.product.name }} уже доступно</span>{% else %}<strong>0</strong><span>Фонд пополняется</span>{% endif %}</div>
     <div class="stat"><strong>{{ clubs_count }}</strong><span>Клубов в сети</span></div>
     <div class="stat"><strong>{{ orders_count }}</strong><span>Заказов всего</span></div>
     <div class="stat"><strong>{{ "%.0f"|format(monthly_turnover) }} ₽</strong><span>Оплаченный оборот</span></div>
 </div>
-<div class="row g-4 mb-4">
-    <div class="col-lg-6">
-        <h2 class="h5">Цель: 60 000 ₽ на комплект сборной</h2>
-        {% set fund_progress = [100, (federation.bonus_balance / 60000 * 100)|round|int]|min %}
-        <div class="progress" role="progressbar" aria-label="Прогресс фонда" aria-valuenow="{{ fund_progress }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width: {{ fund_progress }}%"></div></div>
-        <p class="text-muted mt-2">Собрано {{ fund_progress }}%. При оформлении заказа для сборной бренд добавляет 50% к списанию.</p>
+
+{% if primary_fund %}
+<section class="team-fund" aria-labelledby="team-fund-title">
+    <div class="team-fund-main">
+        <span class="eyebrow">Фонд экипировки сборной</span>
+        <h2 id="team-fund-title">Цель: {{ goal_quantity }} × {{ primary_fund.product.name }}</h2>
+        <div class="fund-goal-number">{{ primary_fund.quantity }} <span>из {{ goal_quantity }} комплектов</span></div>
+        <div class="progress" role="progressbar" aria-label="Экипировка сборной" aria-valuenow="{{ goal_progress }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width: {{ goal_progress }}%"></div></div>
+        <p>При оформлении заказа Tatsugi добавит 50% к использованным бонусам. С учётом вклада бренда сейчас доступно до <strong>{{ primary_fund.with_match }} комплектов</strong>.</p>
+        <a href="{{ url_for('federation.spend', product_id=primary_fund.product.id) }}" class="btn btn-accent">Оформить экипировку</a>
     </div>
-    {% if progress is not none %}<div class="col-lg-6"><h2 class="h5">Следующий партнёрский статус</h2><div class="progress" role="progressbar" aria-label="Прогресс статуса" aria-valuenow="{{ progress }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width: {{ progress }}%"></div></div><p class="text-muted mt-2">Оборот {{ "%.0f"|format(federation.annual_turnover) }} ₽ из {{ "%.0f"|format(federation.next_status_target) }} ₽.</p></div>{% endif %}
-</div>
-<div class="action-row"><a href="{{ url_for('federation.clubs') }}" class="btn btn-primary">Мои клубы</a><a href="{{ url_for('federation.bonus_log') }}" class="btn btn-outline-secondary">История бонусов</a><a href="{{ url_for('shop.index') }}" class="btn btn-outline-secondary">Каталог</a></div>
-{% if recent_bonuses %}<div class="card"><div class="card-header p-3">Последние движения фонда</div><ul class="list-group list-group-flush">{% for log in recent_bonuses %}<li class="list-group-item d-flex justify-content-between gap-3 p-3"><span>{{ log.comment or log.type }}<small class="d-block text-muted">{{ log.created_at.strftime('%d.%m.%Y, %H:%M') }}</small></span><strong class="{% if log.amount > 0 %}text-success{% else %}text-danger{% endif %}">{{ "%+.0f"|format(log.amount) }} ₽</strong></li>{% endfor %}</ul></div>{% endif %}
+    <div class="team-fund-alternatives">
+        <h3>Или выбрать другую экипировку</h3>
+        <p>Количество указано без дополнительного вклада Tatsugi.</p>
+        <div class="fund-options">
+            {% for option in fund_options %}
+            <a href="{{ url_for('federation.spend', product_id=option.product.id) }}" class="fund-option">
+                <span>{{ option.product.name }}</span>
+                <strong>{{ option.quantity }} шт.</strong>
+                <small>с вкладом бренда — до {{ option.with_match }} шт.</small>
+            </a>
+            {% endfor %}
+        </div>
+        <details class="fund-details">
+            <summary>Точный расчёт фонда</summary>
+            <p>Внутренний баланс: {{ "%.2f"|format(federation.bonus_balance) }} бонусных рублей. Это не денежный счёт: средства используются только на экипировку сборной.</p>
+        </details>
+    </div>
+</section>
+{% endif %}
+
+{% if progress is not none %}<div class="partner-progress"><h2 class="h5">Следующий партнёрский статус</h2><div class="progress" role="progressbar" aria-label="Прогресс статуса" aria-valuenow="{{ progress }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width: {{ progress }}%"></div></div><p class="text-muted mt-2">Оборот {{ "%.0f"|format(federation.annual_turnover) }} ₽ из {{ "%.0f"|format(federation.next_status_target) }} ₽.</p></div>{% endif %}
+<div class="action-row"><a href="{{ url_for('federation.clubs') }}" class="btn btn-primary">Мои клубы</a><a href="{{ url_for('federation.bonus_log') }}" class="btn btn-outline-secondary">История начислений</a><a href="{{ url_for('shop.index') }}" class="btn btn-outline-secondary">Каталог</a></div>
+{% if recent_bonuses %}<div class="card"><div class="card-header p-3">Последние движения фонда</div><ul class="list-group list-group-flush">{% for log in recent_bonuses %}<li class="list-group-item d-flex justify-content-between gap-3 p-3"><span>{{ log.comment or log.type }}<small class="d-block text-muted">{{ log.created_at.strftime('%d.%m.%Y, %H:%M') }}</small></span><strong class="{% if log.amount > 0 %}text-success{% else %}text-danger{% endif %}">{{ "%+.2f"|format(log.amount) }} ₽</strong></li>{% endfor %}</ul></div>{% endif %}
 {% endblock %}

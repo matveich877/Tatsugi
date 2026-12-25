@@ -404,3 +404,71 @@ code { padding: 2px 6px; border-radius: 3px; background: var(--gold-100); color:
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Interface preview switch */
+.interface-bar { border-top: 1px solid rgba(217, 180, 81, .12); background: var(--plum-950); color: #d9cddd; }
+.interface-bar .container { display: flex; min-height: 50px; align-items: center; justify-content: space-between; gap: 18px; padding-block: 7px; }
+.interface-caption { font-size: .75rem; letter-spacing: .04em; }
+.interface-switch { display: inline-flex; padding: 3px; border: 1px solid rgba(217, 180, 81, .35); border-radius: 4px; }
+.interface-switch a { min-height: 34px; padding: 6px 14px; border-radius: 2px; color: #fffaf0; font-size: .78rem; font-weight: 600; line-height: 1.5; text-decoration: none; transition: background-color .3s var(--ease-brand), color .3s var(--ease-brand); }
+.interface-switch a:hover { color: var(--gold-400); }
+.interface-switch a.is-active { background: var(--gold-500); color: var(--ink); }
+
+/* Product-based federation fund */
+.stat-equipment strong { color: var(--gold-600); }
+.team-fund { display: grid; grid-template-columns: 1.08fr .92fr; margin: 0 0 34px; border: 1px solid var(--line); background: var(--surface); }
+.team-fund-main { position: relative; isolation: isolate; overflow: hidden; padding: clamp(28px, 4vw, 44px); background: linear-gradient(125deg, var(--plum-950), var(--plum-900) 72%, var(--plum-800)); color: #fffaf0; }
+.team-fund-main::before { content: ""; position: absolute; z-index: -1; right: -180px; bottom: -230px; width: 520px; height: 520px; background: url("/static/brand/mandala.svg") center / contain no-repeat; opacity: .65; }
+.team-fund-main h2 { max-width: 500px; font-size: clamp(1.8rem, 3vw, 2.65rem); }
+.team-fund-main .eyebrow { color: var(--gold-400); }
+.team-fund-main p { max-width: 590px; color: #e7dce8; }
+.team-fund-main .progress { margin: 17px 0; background: rgba(255, 255, 255, .16); }
+.fund-goal-number { margin-top: 22px; color: var(--gold-400); font-family: "Oswald", sans-serif; font-size: clamp(3.5rem, 7vw, 5.4rem); font-weight: 600; line-height: 1; }
+.fund-goal-number span { display: inline-block; max-width: 160px; margin-left: 10px; color: #fffaf0; font-family: "IBM Plex Sans", sans-serif; font-size: .95rem; font-weight: 500; line-height: 1.35; }
+.team-fund-alternatives { padding: clamp(25px, 3vw, 36px); }
+.team-fund-alternatives h3 { margin-bottom: 7px; font-size: 1.35rem; }
+.team-fund-alternatives > p { color: var(--muted); font-size: .87rem; }
+.fund-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
+.fund-option { min-width: 0; padding: 16px; border: 1px solid var(--line); color: var(--ink); text-decoration: none; transition: border-color .3s var(--ease-brand), background-color .3s var(--ease-brand), color .3s var(--ease-brand); }
+.fund-option:hover { border-color: var(--plum-900); background: var(--plum-900); color: #fffaf0; }
+.fund-option > span { display: block; min-height: 44px; font-size: .84rem; font-weight: 600; line-height: 1.35; }
+.fund-option strong { display: block; margin: 9px 0 4px; color: var(--gold-600); font-family: "Oswald", sans-serif; font-size: 1.7rem; }
+.fund-option:hover strong { color: var(--gold-400); }
+.fund-option small { display: block; color: var(--muted); font-size: .7rem; line-height: 1.4; }
+.fund-option:hover small { color: #ddd0df; }
+.fund-details { margin-top: 18px; color: var(--muted); font-size: .82rem; }
+.fund-details summary { color: var(--plum-700); cursor: pointer; font-weight: 600; }
+.fund-details p { margin: 10px 0 0; }
+.partner-progress { margin-bottom: 28px; }
+
+.fund-calculation { position: relative; isolation: isolate; overflow: hidden; height: 100%; padding: clamp(25px, 4vw, 38px); background: linear-gradient(125deg, var(--plum-950), var(--plum-900) 72%, var(--plum-800)); color: #fffaf0; }
+.fund-calculation::before { content: ""; position: absolute; z-index: -1; right: -200px; bottom: -220px; width: 520px; height: 520px; background: url("/static/brand/mandala.svg") center / contain no-repeat; opacity: .65; }
+.fund-calculation .eyebrow { color: var(--gold-400); }
+.fund-calculation h2 { margin-bottom: 24px; font-size: clamp(1.8rem, 3vw, 2.5rem); }
+.fund-calculation-row { padding: 17px 0; border-top: 1px solid #75517b; }
+.fund-calculation-row span { display: block; color: #ded0e0; font-size: .88rem; }
+.fund-calculation-row strong { display: block; margin-top: 4px; color: #fffaf0; font-family: "Oswald", sans-serif; font-size: 1.8rem; }
+.fund-calculation-row.is-brand strong { color: var(--gold-400); }
+.fund-calculation > p { margin: 18px 0 24px; color: #ded0e0; font-size: .82rem; }
+.fund-calculation .btn-outline-secondary { border-color: rgba(255, 250, 240, .45); color: #fffaf0; }
+.fund-calculation .btn-outline-secondary:hover { background: #fffaf0; color: var(--plum-900); }
+
+@media (max-width: 991px) {
+  .team-fund { grid-template-columns: 1fr; }
+  .fund-options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .fund-option > span { min-height: 62px; }
+}
+@media (max-width: 767px) {
+  .fund-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fund-option > span { min-height: 44px; }
+}
+@media (max-width: 575px) {
+  .interface-caption { display: none; }
+  .interface-bar .container { justify-content: center; padding-block: 8px; }
+  .interface-switch { display: flex; width: 100%; }
+  .interface-switch a { flex: 1; min-height: 40px; text-align: center; }
+  .fund-options { grid-template-columns: 1fr; }
+  .fund-option > span { min-height: 0; }
+  .team-fund-main, .team-fund-alternatives { padding: 24px 20px; }
+  .fund-goal-number { font-size: 4rem; }
+}

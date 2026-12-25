@@ -2,7 +2,7 @@
 {% block title %}История бонусов — Tatsugi{% endblock %}
 {% block content %}
 <h3 class="mb-4">История бонусов</h3>
-<div class="card">
+<div class="table-responsive">
     <table class="table mb-0">
         <thead>
             <tr>
@@ -19,7 +19,7 @@
                 <td>
                     {% if log.type == 'accrual' %}<span class="badge bg-success">Начисление</span>
                     {% elif log.type == 'spend' %}<span class="badge bg-danger">Списание</span>
-                    {% else %}<span class="badge bg-info">Матчинг</span>{% endif %}
+                    {% else %}<span class="badge bg-info">Поддержка бренда</span>{% endif %}
                 </td>
                 <td>{{ log.comment or '—' }}</td>
                 <td class="text-end {% if log.amount > 0 %}text-success{% else %}text-danger{% endif %}">

@@ -8,11 +8,11 @@
             <form method="post">
                 <div class="mb-3">
                     <label>Телефон</label>
-                    <input type="tel" name="phone" class="form-control" placeholder="+79000000001" required>
+                    <input type="tel" name="phone" class="form-control" placeholder="{{ '+79000000001' if is_demo else '+7 900 000-00-00' }}" required>
                 </div>
                 <div class="mb-3">
                     <label>Пароль</label>
-                    <input type="password" name="password" class="form-control" placeholder="demo123" required>
+                    <input type="password" name="password" class="form-control" placeholder="{{ 'demo123' if is_demo else 'Ваш пароль' }}" required>
                 </div>
                 <div class="mb-3 form-check">
                     <input type="checkbox" name="remember" class="form-check-input" id="remember">
@@ -23,10 +23,10 @@
             <div class="text-center mt-3">
                 <a href="{{ url_for('auth.register') }}">Регистрация</a>
             </div>
-            <hr>
+            {% if is_demo %}<hr>
             <small class="text-muted">
                 Демо: +79000000001 (федерация), +79000000002 (клуб), +79000000003 (тренер), +79000000004 (родитель). Пароль: demo123
-            </small>
+            </small>{% endif %}
         </div>
     </div>
 </div>

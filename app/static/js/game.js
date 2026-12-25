@@ -15,6 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
       coach: lab.querySelector('[data-game-coach]'),
     };
     let timer = null;
+    const isDemo = lab.dataset.mode !== 'production';
 
     const update = () => {
       const amount = Number(slider.value);
@@ -38,7 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
       button.disabled = true;
       nodes.forEach((node) => node.classList.remove('is-active', 'is-complete'));
       const step = reducedMotion ? 0 : 280;
-      status.textContent = 'Проводим демо-покупку…';
+      status.textContent = isDemo ? 'Проводим демо-покупку…' : 'Рассчитываем начисления…';
       nodes.forEach((node, index) => {
         setTimeout(() => {
           nodes.forEach((item) => item.classList.remove('is-active'));
