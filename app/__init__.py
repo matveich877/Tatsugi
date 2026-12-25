@@ -24,6 +24,9 @@ def create_app():
     app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL', 'sqlite:///tatsugi.db')
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
     app.config['MAX_CONTENT_LENGTH'] = 2 * 1024 * 1024
+    app.config['FEDERATION_REGISTRATION_CODE'] = os.environ.get(
+        'FEDERATION_REGISTRATION_CODE', 'TATSUGI-FED-2026'
+    )
 
     db.init_app(app)
     login_manager.init_app(app)
@@ -65,7 +68,7 @@ def create_app():
     def index():
         if session.get('interface_mode') == 'production':
             from app.models import Product
-            preferred_skus = ['GI-KATA-001', 'GI-KUMITE-001', 'GI-KATA-JUNIOR', 'PROTECT-SET']
+            preferred_skus = ['TG-832824599903', 'TG-211681351153', 'TG-434254522733', 'TG-403547258263']
             products = Product.query.filter(Product.is_active, Product.sku.in_(preferred_skus)).all()
             products_by_sku = {product.sku: product for product in products}
             featured_products = [products_by_sku[sku] for sku in preferred_skus if sku in products_by_sku]
@@ -90,6 +93,8 @@ def _ensure_sqlite_schema():
         'old_price': 'NUMERIC(10, 2)',
         'description': 'TEXT',
         'features': 'JSON',
+        'image': 'VARCHAR(255)',
+        'size_prices': 'JSON',
     }
     with db.engine.begin() as connection:
         for name, column_type in additions.items():
@@ -101,33 +106,81 @@ def _seed_demo_data():
     from app.models import User, Federation, Club, Coach, Athlete, Product, InviteCode
 
     products = [
-        dict(sku='GI-KATA-001', name='Кимоно ката Core', category='gi_kata', price=4500, old_price=4900,
-             sizes=['110', '120', '130', '140', '150', '160', '170', '180', '190'],
-             description='Плотное кимоно для уверенной работы в ката и регулярных тренировок.',
-             features=['Плотная хлопковая ткань', 'Усиленные швы', 'Размеры 110–190']),
-        dict(sku='GI-KUMITE-001', name='Кимоно кумитэ Pro', category='gi_kumite', price=6500, old_price=6900,
-             sizes=['140', '150', '160', '170', '180', '190'],
-             description='Лёгкое кимоно для скоростной работы и соревнований по кумитэ.',
-             features=['Лёгкая дышащая ткань', 'Свобода движений', 'Размеры 140–190']),
-        dict(sku='GI-KATA-JUNIOR', name='Кимоно Start для новичков', category='gi_kata', price=3900, old_price=None,
-             sizes=['100', '110', '120', '130', '140', '150'],
-             description='Первое кимоно для ребёнка: простое в уходе и комфортное на каждой тренировке.',
-             features=['Мягкая ткань', 'Белый пояс в комплекте', 'Детские размеры']),
-        dict(sku='BELT-WHITE', name='Пояс белый', category='belt', price=800, old_price=None,
-             sizes=['220', '240', '260', '280', '300'], description='Пояс для первых тренировок и аттестаций.',
-             features=['Плотная основа', 'Ровная строчка', 'Длина 220–300 см']),
-        dict(sku='BELT-BLACK', name='Пояс чёрный', category='belt', price=1200, old_price=None,
-             sizes=['260', '280', '300', '320'], description='Чёрный пояс с аккуратной фактурной строчкой.',
-             features=['Плотное плетение', 'Фактурная строчка', 'Длина 260–320 см']),
-        dict(sku='PROTECT-SET', name='Комплект защиты', category='protective', price=3500, old_price=3900,
-             sizes=['S', 'M', 'L', 'XL'], description='Базовый комплект защиты для тренировок в контакте.',
-             features=['Накладки на голень', 'Защита кисти', 'Размеры S–XL']),
-        dict(sku='T-SHIRT-001', name='Футболка Tatsugi', category='merch', price=1500, old_price=None,
-             sizes=['S', 'M', 'L', 'XL', 'XXL'], description='Футболка для спортсменов, тренеров и болельщиков.',
-             features=['Хлопок', 'Принт Tatsugi', 'Унисекс']),
-        dict(sku='HOODIE-001', name='Худи Tatsugi Team', category='merch', price=3500, old_price=3900,
-             sizes=['S', 'M', 'L', 'XL', 'XXL'], description='Тёплое худи для выездов и единого образа команды.',
-             features=['Мягкий футер', 'Карман-кенгуру', 'Подходит для нанесения эмблемы']),
+        {
+            'sku': 'TG-832824599903', 'name': 'Кимоно базовое', 'category': 'gi_kata',
+            'price': 3000, 'old_price': None,
+            'sizes': ['100', '110', '120', '130', '135', '140', '145', '150', '155', '160', '165', '170', '175', '180', '185', '190', '195', '200'],
+            'description': 'Кимоно базовое Tatsugi для тренировок и соревнований по каратэ.',
+            'features': ['Цвет: Белый'], 'image': 'products/TG-832824599903.svg',
+            'size_prices': {**{str(size): 3000 for size in [100, 110, 120, 130, 135, 140, 145, 150, 155, 160, 165]}, **{str(size): 3500 for size in [170, 175, 180, 185, 190, 195, 200]}},
+        },
+        {
+            'sku': 'TG-211681351153', 'name': 'Кимоно двухстороннее', 'category': 'gi_kumite',
+            'price': 12500, 'old_price': None,
+            'sizes': ['140', '145', '150', '155', '160', '165', '170', '175', '180', '185', '190', '195', '200'],
+            'description': 'Кимоно двухстороннее Tatsugi для тренировок и соревнований по каратэ.',
+            'features': ['Цвет: Цветное'], 'image': 'products/TG-211681351153.svg', 'size_prices': None,
+        },
+        {
+            'sku': 'TG-434254522733', 'name': 'Накладки на руки — красный', 'category': 'protective',
+            'price': 2200, 'old_price': None, 'sizes': ['S', 'M', 'L', 'XL'],
+            'description': 'Накладки на руки — красный Tatsugi для тренировок и соревнований по каратэ.',
+            'features': ['Цвет: Красный'], 'image': 'products/TG-434254522733.svg', 'size_prices': None,
+        },
+        {
+            'sku': 'TG-168707468683', 'name': 'Накладки на руки — синий', 'category': 'protective',
+            'price': 2200, 'old_price': None, 'sizes': ['S', 'M', 'L', 'XL'],
+            'description': 'Накладки на руки — синий Tatsugi для тренировок и соревнований по каратэ.',
+            'features': ['Цвет: Синий'], 'image': 'products/TG-168707468683.svg', 'size_prices': None,
+        },
+        {
+            'sku': 'TG-854436872653', 'name': 'Комплект защиты на ноги — красный', 'category': 'protective',
+            'price': 4000, 'old_price': None, 'sizes': ['XS', 'S', 'M', 'L', 'XL'],
+            'description': 'Комплект защиты на ноги — красный Tatsugi для тренировок и соревнований по каратэ.',
+            'features': ['Цвет: Красный'], 'image': 'products/TG-854436872653.svg', 'size_prices': None,
+        },
+        {
+            'sku': 'TG-184178093243', 'name': 'Комплект защиты на ноги — синий', 'category': 'protective',
+            'price': 4000, 'old_price': None, 'sizes': ['XS', 'S', 'M', 'L', 'XL'],
+            'description': 'Комплект защиты на ноги — синий Tatsugi для тренировок и соревнований по каратэ.',
+            'features': ['Цвет: Синий'], 'image': 'products/TG-184178093243.svg', 'size_prices': None,
+        },
+        {
+            'sku': 'TG-344173124633', 'name': 'Футы на стопы — красный', 'category': 'protective',
+            'price': 2500, 'old_price': None, 'sizes': ['XS', 'S', 'M', 'L', 'XL'],
+            'description': 'Футы на стопы — красный Tatsugi для тренировок и соревнований по каратэ.',
+            'features': ['Цвет: Красный'], 'image': 'products/TG-344173124633.svg', 'size_prices': None,
+        },
+        {
+            'sku': 'TG-590257374463', 'name': 'Футы на стопы — синий', 'category': 'protective',
+            'price': 2500, 'old_price': None, 'sizes': ['XS', 'S', 'M', 'L', 'XL'],
+            'description': 'Футы на стопы — синий Tatsugi для тренировок и соревнований по каратэ.',
+            'features': ['Цвет: Синий'], 'image': 'products/TG-590257374463.svg', 'size_prices': None,
+        },
+        {
+            'sku': 'TG-688855120903', 'name': 'Жилет на кимоно', 'category': 'protective',
+            'price': 4500, 'old_price': None, 'sizes': ['S', 'M', 'L'],
+            'description': 'Жилет на кимоно Tatsugi для тренировок и соревнований по каратэ.',
+            'features': [], 'image': 'products/TG-688855120903.svg', 'size_prices': None,
+        },
+        {
+            'sku': 'TG-402822224473', 'name': 'Жилет тонкий', 'category': 'protective',
+            'price': 2500, 'old_price': None, 'sizes': ['M', 'L', 'XL'],
+            'description': 'Жилет тонкий Tatsugi для тренировок и соревнований по каратэ.',
+            'features': ['Цвет: Белый'], 'image': 'products/TG-402822224473.svg', 'size_prices': None,
+        },
+        {
+            'sku': 'TG-480485278203', 'name': 'Шлем', 'category': 'protective',
+            'price': 5800, 'old_price': None, 'sizes': ['S', 'M', 'L'],
+            'description': 'Шлем Tatsugi для тренировок и соревнований по каратэ.',
+            'features': ['Цвет: Белый'], 'image': 'products/TG-480485278203.svg', 'size_prices': None,
+        },
+        {
+            'sku': 'TG-403547258263', 'name': 'Пояс красный / синий', 'category': 'belt',
+            'price': 550, 'old_price': None, 'sizes': ['240', '260', '280', '300'],
+            'description': 'Пояс красный / синий Tatsugi для тренировок и соревнований по каратэ.',
+            'features': ['Цвет: красный / синий'], 'image': 'products/TG-403547258263.svg', 'size_prices': None,
+        },
     ]
 
     for item in products:
@@ -137,6 +190,8 @@ def _seed_demo_data():
                 setattr(product, key, value)
         else:
             db.session.add(Product(**item))
+    active_skus = [item['sku'] for item in products]
+    Product.query.filter(~Product.sku.in_(active_skus)).update({'is_active': False}, synchronize_session=False)
     db.session.commit()
 
     if User.query.first():

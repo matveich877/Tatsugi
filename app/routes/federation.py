@@ -26,23 +26,19 @@ def federation_required(f):
 def dashboard():
     federation = Federation.query.filter_by(user_id=current_user.id).first_or_404()
 
-    # Статистика
     clubs_count = federation.clubs.count()
     orders = Order.query.filter_by(federation_id=federation.id).all()
     orders_count = len(orders)
     monthly_turnover = sum(float(o.total_amount) for o in orders if o.status == 'paid')
 
-    # Прогресс к следующему статусу
     next_target = federation.next_status_target
     progress = None
     if next_target:
         progress = min(100, int(float(federation.annual_turnover) / next_target * 100))
 
-    # Последние бонусы
-    recent_bonuses = FederationBonusLog.query.filter_by(federation_id=federation.id)        .order_by(FederationBonusLog.created_at.desc()).limit(5).all()
+    recent_bonuses = FederationBonusLog.query.filter_by(federation_id=federation.id).order_by(FederationBonusLog.created_at.desc()).limit(5).all()
 
-    # Товарный эквивалент фонда. Бренд добавляет 50% при оформлении заказа.
-    preferred_skus = ['GI-KATA-001', 'GI-KUMITE-001', 'GI-KATA-JUNIOR', 'PROTECT-SET']
+    preferred_skus = ['TG-832824599903', 'TG-211681351153', 'TG-434254522733', 'TG-403547258263']
     products = Product.query.filter(Product.is_active, Product.sku.in_(preferred_skus)).all()
     products_by_sku = {product.sku: product for product in products}
     balance = Decimal(federation.bonus_balance or 0)
@@ -61,17 +57,11 @@ def dashboard():
     goal_total = goal_price * goal_quantity
     goal_progress = min(100, int(balance / goal_total * 100)) if goal_total else 0
 
-    return render_template('federation/dashboard.html',
-                           federation=federation,
-                           clubs_count=clubs_count,
-                           orders_count=orders_count,
-                           monthly_turnover=monthly_turnover,
-                           progress=progress,
-                           recent_bonuses=recent_bonuses,
-                           fund_options=fund_options,
+    return render_template('federation/dashboard.html', federation=federation, clubs_count=clubs_count,
+                           orders_count=orders_count, monthly_turnover=monthly_turnover, progress=progress,
+                           recent_bonuses=recent_bonuses, fund_options=fund_options,
                            primary_fund=fund_options[0] if fund_options else None,
-                           goal_quantity=goal_quantity,
-                           goal_progress=goal_progress)
+                           goal_quantity=goal_quantity, goal_progress=goal_progress)
 
 
 @federation_bp.route('/clubs')
@@ -79,7 +69,7 @@ def dashboard():
 def clubs():
     federation = Federation.query.filter_by(user_id=current_user.id).first_or_404()
     clubs_list = federation.clubs.all()
-    invites = InviteCode.query.filter_by(federation_id=federation.id, type='club')        .order_by(InviteCode.created_at.desc()).all()
+    invites = InviteCode.query.filter_by(federation_id=federation.id, type='club').order_by(InviteCode.created_at.desc()).all()
     return render_template('federation/clubs.html', federation=federation, clubs=clubs_list, invites=invites)
 
 
@@ -101,7 +91,7 @@ def invite_club():
 @federation_required
 def bonus_log():
     federation = Federation.query.filter_by(user_id=current_user.id).first_or_404()
-    logs = FederationBonusLog.query.filter_by(federation_id=federation.id)        .order_by(FederationBonusLog.created_at.desc()).all()
+    logs = FederationBonusLog.query.filter_by(federation_id=federation.id).order_by(FederationBonusLog.created_at.desc()).all()
     return render_template('federation/bonus_log.html', federation=federation, logs=logs)
 
 
@@ -131,7 +121,7 @@ def spend():
             flash('Выбранный размер недоступен для этого товара', 'danger')
             return render_form(400)
 
-        order_value = (Decimal(selected_product.price) * quantity).quantize(Decimal('0.01'))
+        order_value = (Decimal(selected_product.price_for_size(size)) * quantity).quantize(Decimal('0.01'))
         federation_share = (order_value / Decimal('1.5')).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
         brand_share = order_value - federation_share
         balance = Decimal(federation.bonus_balance or 0)
@@ -143,18 +133,10 @@ def spend():
         description = f'{quantity} × {selected_product.name}, размер {size}'
         if comment:
             description += f' · {comment}'
-        db.session.add(FederationBonusLog(
-            federation_id=federation.id,
-            amount=-federation_share,
-            type='spend',
-            comment=f'Заказ для сборной: {description}',
-        ))
-        db.session.add(FederationBonusLog(
-            federation_id=federation.id,
-            amount=brand_share,
-            type='match',
-            comment=f'Вклад Tatsugi в этот заказ: {brand_share:.2f} ₽',
-        ))
+        db.session.add(FederationBonusLog(federation_id=federation.id, amount=-federation_share,
+            type='spend', comment=f'Заказ для сборной: {description}'))
+        db.session.add(FederationBonusLog(federation_id=federation.id, amount=brand_share,
+            type='match', comment=f'Вклад Tatsugi в этот заказ: {brand_share:.2f} ₽'))
         federation.bonus_balance = balance - federation_share
         db.session.commit()
         flash(f'Заказ на {order_value:.2f} ₽ оформлен: федерация использовала {federation_share:.2f} ₽ бонусов, Tatsugi добавил {brand_share:.2f} ₽.', 'success')
