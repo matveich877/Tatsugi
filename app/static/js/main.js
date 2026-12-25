@@ -26,7 +26,9 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     const updateOrder = () => {
       const option = productSelect.selectedOptions[0];
-      const price = Number(option?.dataset.price || 0);
+      let sizePrices = {};
+      try { sizePrices = JSON.parse(option?.dataset.sizePrices || '{}'); } catch (_) { sizePrices = {}; }
+      const price = Number(sizePrices[sizeSelect.value] ?? option?.dataset.price ?? 0);
       const qty = Math.max(1, Number(qtyInput.value || 1));
       const automaticClub = orderForm.dataset.hasClub === 'true';
       const automaticFederation = orderForm.dataset.hasFederation === 'true';
@@ -51,6 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
       updateOrder();
     };
     productSelect.addEventListener('change', updateSizes);
+    sizeSelect.addEventListener('change', updateOrder);
     qtyInput.addEventListener('input', updateOrder);
     if (referralInput) referralInput.addEventListener('input', updateOrder);
     updateSizes();

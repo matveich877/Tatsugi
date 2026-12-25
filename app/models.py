@@ -134,7 +134,17 @@ class Product(db.Model):
     sizes = db.Column(db.JSON)
     description = db.Column(db.Text)
     features = db.Column(db.JSON)
+    image = db.Column(db.String(255))
+    size_prices = db.Column(db.JSON)
     is_active = db.Column(db.Boolean, default=True)
+
+    def price_for_size(self, size):
+        """Возвращает цену варианта товара, если она зависит от размера."""
+        return (self.size_prices or {}).get(str(size), self.price)
+
+    @property
+    def has_size_price_range(self):
+        return bool(self.size_prices and len(set(self.size_prices.values())) > 1)
 
     @property
     def category_display(self):

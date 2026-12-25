@@ -20,7 +20,10 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const update = () => {
-    const price = Number(product.options[product.selectedIndex]?.dataset.price || 0);
+    const option = product.options[product.selectedIndex];
+    let sizePrices = {};
+    try { sizePrices = JSON.parse(option?.dataset.sizePrices || '{}'); } catch (_) { sizePrices = {}; }
+    const price = Number(sizePrices[size.value] ?? option?.dataset.price ?? 0);
     const count = Math.max(1, Number(quantity.value) || 1);
     const total = price * count;
     const own = Math.round((total / 1.5) * 100) / 100;
@@ -34,6 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   product.addEventListener('change', () => { updateSizes(); update(); });
+  size.addEventListener('change', update);
   quantity.addEventListener('input', update);
   updateSizes();
   update();

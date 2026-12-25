@@ -1,5 +1,6 @@
 import uuid
-from flask import Blueprint, render_template, redirect, url_for, flash, request
+import hmac
+from flask import Blueprint, render_template, redirect, url_for, flash, request, current_app
 from flask_login import login_user, logout_user, login_required, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 from app import db
@@ -51,7 +52,12 @@ def register():
             return render_template('auth/register.html'), 400
 
         invite = None
-        if invite_code:
+        if role == 'federation':
+            expected_code = current_app.config['FEDERATION_REGISTRATION_CODE']
+            if not invite_code or not hmac.compare_digest(invite_code, expected_code):
+                flash('Для регистрации федерации нужен действующий код Tatsugi', 'danger')
+                return render_template('auth/register.html'), 400
+        elif invite_code:
             expected_type = 'coach' if role == 'coach' else 'club'
             invite = InviteCode.query.filter_by(code=invite_code, type=expected_type, is_active=True).first()
             if not invite or invite.used_count >= invite.max_uses:

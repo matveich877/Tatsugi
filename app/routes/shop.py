@@ -64,8 +64,8 @@ def create_order():
             flash('Количество должно быть от 1 до 20', 'danger')
             return render_template('shop/order.html', products=products, selected_product=selected_product,
                                    referral_code=referral_code, order_context=context), 400
-        if not size:
-            flash('Выберите размер', 'danger')
+        if not size or size not in (selected_product.sizes or []):
+            flash('Выберите доступный размер', 'danger')
             return render_template('shop/order.html', products=products, selected_product=selected_product,
                                    referral_code=referral_code, order_context=context), 400
 
@@ -80,8 +80,9 @@ def create_order():
             club = coach.club if coach else None
 
         federation = club.federation if club else None
-        unit_discount = float(selected_product.price) * float(club.discount_percent) / 100 if club else 0
-        total = round((float(selected_product.price) - unit_discount) * qty, 2)
+        unit_price = float(selected_product.price_for_size(size))
+        unit_discount = unit_price * float(club.discount_percent) / 100 if club else 0
+        total = round((unit_price - unit_discount) * qty, 2)
 
         order = Order(
             coach_id=coach.id if coach else None,
@@ -91,7 +92,7 @@ def create_order():
                 'product_id': selected_product.id,
                 'name': selected_product.name,
                 'qty': qty,
-                'price': float(selected_product.price),
+                'price': unit_price,
                 'size': size,
             }],
             total_amount=total,
@@ -143,7 +144,7 @@ def order_success(order_id):
         'federation_balance': float(order.federation.bonus_balance) if order.federation else 0,
         'coach_balance': float(order.coach.referral_balance) if order.coach else 0,
     }
-    primary_product = Product.query.filter_by(sku='GI-KATA-001', is_active=True).first()
+    primary_product = Product.query.filter_by(sku='TG-832824599903', is_active=True).first()
     federation_equipment = {
         'name': primary_product.name,
         'quantity': int(float(order.federation.bonus_balance or 0) // float(primary_product.price)),

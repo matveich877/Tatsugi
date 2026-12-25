@@ -1,0 +1,10 @@
+/* Real Tatsugi product photography */
+.product-visual.has-photo { background: #f4f3f1; }
+.product-visual.has-photo::before { display: none; }
+.product-photo { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.product-visual.has-photo > span, .product-visual.has-photo > strong { position: relative; z-index: 1; padding: 3px 7px; background: rgba(35, 31, 32, .82); color: #fffaf0; font-size: .68rem; line-height: 1.4; }
+.product-detail-visual.has-photo > span { align-self: flex-end; }
+.product-detail-visual.has-photo .product-detail-mark { display: none; }
+@media (max-width: 575px) {
+  .product-visual.has-photo > span, .product-visual.has-photo > strong { font-size: .62rem; }
+}
