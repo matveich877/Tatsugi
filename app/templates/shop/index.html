@@ -1,27 +1,17 @@
 {% extends "base.html" %}
 {% block title %}Каталог — Tatsugi{% endblock %}
 {% block content %}
-<div class="page-heading">
-    <div><span class="eyebrow">{{ 'Витрина демо' if is_demo else 'Официальная экипировка' }}</span><h1>Экипировка Tatsugi</h1></div>
-    <p class="text-muted mb-0">{{ '8 позиций · цены для демонстрации механики' if is_demo else 'Кимоно, защита и командная форма' }}</p>
-</div>
+<div class="page-heading"><div><span class="eyebrow">{{ 'Витрина демо' if is_demo else 'Официальная экипировка' }}</span><h1>Экипировка Tatsugi</h1></div><p class="text-muted mb-0">12 позиций · цены и фотографии с tatsugi.ru</p></div>
 <div class="catalog-grid">
-    {% for product in products %}
-    <article class="product-card">
-        <a class="product-visual text-decoration-none" href="{{ url_for('shop.product_detail', product_id=product.id) }}" aria-label="Подробнее: {{ product.name }}">
+    {% for product in products %}<article class="product-card">
+        <a class="product-visual {% if product.image %}has-photo{% endif %} text-decoration-none" href="{{ url_for('shop.product_detail', product_id=product.id) }}" aria-label="Подробнее: {{ product.name }}">
+            {% if product.image %}<img class="product-photo" src="{{ url_for('static', filename=product.image) }}" alt="{{ product.name }}" loading="lazy" width="600" height="600">{% endif %}
             <span>{{ product.sku }}</span><strong>{{ '%02d'|format(loop.index) }}</strong>
         </a>
-        <div class="product-body">
-            <span class="eyebrow mb-0">{{ product.category_display }}</span>
-            <h2>{{ product.name }}</h2>
-            <p class="product-description">{{ product.description }}</p>
-            <div class="product-price">{{ "%.0f"|format(product.price) }} ₽{% if product.old_price %}<s>{{ "%.0f"|format(product.old_price) }} ₽</s>{% endif %}</div>
-            <div class="product-actions">
-                <a href="{{ url_for('shop.create_order', product_id=product.id) }}" class="btn btn-primary">Оформить заказ</a>
-                <a href="{{ url_for('shop.product_detail', product_id=product.id) }}" class="btn btn-outline-secondary" aria-label="О товаре {{ product.name }}"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
-            </div>
+        <div class="product-body"><span class="eyebrow mb-0">{{ product.category_display }}</span><h2>{{ product.name }}</h2><p class="product-description">{{ product.description }}</p>
+            <div class="product-price">{% if product.has_size_price_range %}от {% endif %}{{ "%.0f"|format(product.price) }} ₽{% if product.old_price %}<s>{{ "%.0f"|format(product.old_price) }} ₽</s>{% endif %}</div>
+            <div class="product-actions"><a href="{{ url_for('shop.create_order', product_id=product.id) }}" class="btn btn-primary">Оформить заказ</a><a href="{{ url_for('shop.product_detail', product_id=product.id) }}" class="btn btn-outline-secondary" aria-label="О товаре {{ product.name }}"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></div>
         </div>
-    </article>
-    {% endfor %}
+    </article>{% endfor %}
 </div>
 {% endblock %}

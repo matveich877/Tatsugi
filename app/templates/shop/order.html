@@ -2,45 +2,15 @@
 {% block title %}Оформление заказа — Tatsugi{% endblock %}
 {% block content %}
 <div class="page-heading"><div><span class="eyebrow">{{ 'Демо-покупка' if is_demo else 'Оформление заказа' }}</span><h1>Новый заказ</h1></div><p class="text-muted mb-0">{{ 'Оплата не списывается' if is_demo else 'Скидка и начисления рассчитываются автоматически' }}</p></div>
-<div class="row g-4">
-    <div class="col-lg-7">
-        <form method="post" class="card p-4" data-order-form data-has-club="{{ 'true' if order_context.club else 'false' }}" data-has-federation="{{ 'true' if order_context.federation else 'false' }}" data-auto-coach="{{ 'true' if order_context.coach else 'false' }}" data-discount-percent="{{ order_context.discount_percent }}">
-            {% if current_user.role == 'club' %}
-            <div class="alert alert-light border"><strong>Покупка от имени клуба «{{ order_context.club.name }}»</strong><br>Скидка {{ order_context.discount_percent }}% применится автоматически.{% if order_context.federation %} Федерация получит 5% с заказа.{% endif %}</div>
-            {% elif current_user.role == 'coach' %}
-            <div class="alert alert-light border"><strong>Покупка от имени тренера</strong><br>Клуб «{{ order_context.club.name }}» определён автоматически. Вам начислятся 7%, федерации — 5% с заказа.</div>
-            {% endif %}
-            <div class="mb-3">
-                <label class="form-label" for="product">Товар</label>
-                <select id="product" name="product_id" class="form-select" required data-product-select>
-                    {% for p in products %}<option value="{{ p.id }}" data-price="{{ p.price }}" data-sizes="{{ p.sizes|join(',') }}" {% if selected_product and p.id == selected_product.id %}selected{% endif %}>{{ p.name }} — {{ "%.0f"|format(p.price) }} ₽</option>{% endfor %}
-                </select>
-            </div>
-            <div class="row g-3 mb-3">
-                <div class="col-sm-7"><label class="form-label" for="size">Размер</label><select id="size" name="size" class="form-select" required data-size-select></select></div>
-                <div class="col-sm-5"><label class="form-label" for="qty">Количество</label><input id="qty" type="number" name="qty" class="form-control" value="1" min="1" max="20" required data-order-qty></div>
-            </div>
-            {% if not order_context.automatic %}
-            <div class="mb-4">
-                <label class="form-label" for="referral">Код тренера</label>
-                <input id="referral" type="text" name="referral_code" class="form-control" value="{{ referral_code }}" placeholder="COACH001" data-referral-input>
-                <div class="form-text">{% if is_demo %}Для демонстрации начислений используйте COACH001. {% endif %}Без кода скидка и бонусы не начисляются.</div>
-            </div>
-            {% endif %}
-            <button type="submit" class="btn btn-primary w-100">{{ 'Подтвердить демо-заказ' if is_demo else 'Подтвердить заказ' }}</button>
-            {% if not is_demo %}<div class="form-text mt-3 text-center">Предпросмотр: списание средств не выполняется до подключения платёжного модуля.</div>{% endif %}
-        </form>
-    </div>
-    <div class="col-lg-5">
-        <div class="bonus-lab m-0 h-100">
-            <span class="eyebrow">Предварительный расчёт</span>
-            <h2>Кто что получит</h2>
-            <p>Расчёт обновляется при изменении товара и количества{% if not order_context.automatic %}, а также кода тренера{% endif %}.</p>
-            <div class="reward-balance">К оплате<br><strong class="fs-3" data-order-total>0 ₽</strong></div>
-            <div class="reward-balance">Скидка покупателя<br><strong class="fs-4" data-order-discount>0 ₽</strong></div>
-            <div class="reward-balance">Федерации · 5%<br><strong class="fs-4" data-order-federation>0 ₽</strong></div>
-            <div class="reward-balance">Тренеру · 7%<br><strong class="fs-4" data-order-coach>0 ₽</strong></div>
-        </div>
-    </div>
-</div>
+<div class="row g-4"><div class="col-lg-7"><form method="post" class="card p-4" data-order-form data-has-club="{{ 'true' if order_context.club else 'false' }}" data-has-federation="{{ 'true' if order_context.federation else 'false' }}" data-auto-coach="{{ 'true' if order_context.coach else 'false' }}" data-discount-percent="{{ order_context.discount_percent }}">
+    {% if current_user.role == 'club' %}<div class="alert alert-light border"><strong>Покупка от имени клуба «{{ order_context.club.name }}»</strong><br>Скидка {{ order_context.discount_percent }}% применится автоматически.{% if order_context.federation %} Федерация получит 5% с заказа.{% endif %}</div>
+    {% elif current_user.role == 'coach' %}<div class="alert alert-light border"><strong>Покупка от имени тренера</strong><br>Клуб «{{ order_context.club.name }}» определён автоматически. Вам начислятся 7%, федерации — 5% с заказа.</div>{% endif %}
+    <div class="mb-3"><label class="form-label" for="product">Товар</label><select id="product" name="product_id" class="form-select" required data-product-select>{% for p in products %}<option value="{{ p.id }}" data-price="{{ p.price }}" data-size-prices='{{ (p.size_prices or {})|tojson }}' data-sizes="{{ p.sizes|join(',') }}" {% if selected_product and p.id == selected_product.id %}selected{% endif %}>{{ p.name }} — {% if p.has_size_price_range %}от {% endif %}{{ "%.0f"|format(p.price) }} ₽</option>{% endfor %}</select></div>
+    <div class="row g-3 mb-3"><div class="col-sm-7"><label class="form-label" for="size">Размер</label><select id="size" name="size" class="form-select" required data-size-select></select></div><div class="col-sm-5"><label class="form-label" for="qty">Количество</label><input id="qty" type="number" name="qty" class="form-control" value="1" min="1" max="20" required data-order-qty></div></div>
+    {% if not order_context.automatic %}<div class="mb-4"><label class="form-label" for="referral">Код тренера</label><input id="referral" type="text" name="referral_code" class="form-control" value="{{ referral_code }}" placeholder="COACH001" data-referral-input><div class="form-text">{% if is_demo %}Для демонстрации начислений используйте COACH001. {% endif %}Без кода скидка и бонусы не начисляются.</div></div>{% endif %}
+    <button type="submit" class="btn btn-primary w-100">{{ 'Подтвердить демо-заказ' if is_demo else 'Подтвердить заказ' }}</button>
+    {% if not is_demo %}<div class="form-text mt-3 text-center">Предпросмотр: списание средств не выполняется до подключения платёжного модуля.</div>{% endif %}
+</form></div><div class="col-lg-5"><div class="bonus-lab m-0 h-100"><span class="eyebrow">Предварительный расчёт</span><h2>Кто что получит</h2><p>Расчёт обновляется при изменении товара и количества{% if not order_context.automatic %}, а также кода тренера{% endif %}.</p>
+    <div class="reward-balance">К оплате<br><strong class="fs-3" data-order-total>0 ₽</strong></div><div class="reward-balance">Скидка покупателя<br><strong class="fs-4" data-order-discount>0 ₽</strong></div><div class="reward-balance">Федерации · 5%<br><strong class="fs-4" data-order-federation>0 ₽</strong></div><div class="reward-balance">Тренеру · 7%<br><strong class="fs-4" data-order-coach>0 ₽</strong></div>
+</div></div></div>
 {% endblock %}

@@ -1,39 +1,14 @@
 {% extends "base.html" %}
 {% block title %}Экипировка для сборной — Tatsugi{% endblock %}
 {% block content %}
-<div class="page-heading">
-    <div><span class="eyebrow">Фонд сборной</span><h1>Выбрать экипировку</h1></div>
-    <p class="text-muted mb-0">Tatsugi добавляет 50% к использованным бонусам</p>
-</div>
-<div class="row g-4 align-items-stretch">
-    <div class="col-lg-7">
-        <form method="post" class="card p-4 h-100" data-federation-order>
-            <div class="alert alert-info"><strong>Как распределяется стоимость</strong><br>Федерация оплачивает бонусами две трети заказа, а Tatsugi добавляет оставшуюся треть.</div>
-            <div class="mb-3">
-                <label class="form-label" for="fund-product">Экипировка</label>
-                <select id="fund-product" name="product_id" class="form-select" required data-fund-product>
-                    {% for product in products %}<option value="{{ product.id }}" data-price="{{ product.price }}" data-sizes="{{ product.sizes|join(',') }}" {% if selected_product and product.id == selected_product.id %}selected{% endif %}>{{ product.name }} — {{ "%.0f"|format(product.price) }} ₽</option>{% endfor %}
-                </select>
-            </div>
-            <div class="row g-3 mb-3">
-                <div class="col-sm-7"><label class="form-label" for="fund-size">Размер</label><select id="fund-size" name="size" class="form-select" required data-fund-size>{% if selected_product %}{% for size in selected_product.sizes %}<option value="{{ size }}">{{ size }}</option>{% endfor %}{% endif %}</select></div>
-                <div class="col-sm-5"><label class="form-label" for="fund-qty">Количество</label><input id="fund-qty" type="number" name="qty" class="form-control" value="1" min="1" max="20" required data-fund-qty></div>
-            </div>
-            <div class="mb-4"><label class="form-label" for="fund-comment">Комментарий к заявке</label><input id="fund-comment" type="text" name="comment" class="form-control" placeholder="Например: кимоно для сборной к Первенству России"></div>
-            <button type="submit" class="btn btn-primary w-100" data-fund-submit>{{ 'Оформить демо-заявку' if is_demo else 'Оформить заявку' }}</button>
-            <p class="text-danger mt-3 mb-0" data-fund-error role="alert"></p>
-        </form>
-    </div>
-    <div class="col-lg-5">
-        <section class="fund-calculation" aria-labelledby="fund-calculation-title">
-            <span class="eyebrow">Автоматический расчёт</span>
-            <h2 id="fund-calculation-title">Кто сколько вкладывает</h2>
-            <div class="fund-calculation-row"><span>Стоимость экипировки</span><strong data-fund-total>0 ₽</strong></div>
-            <div class="fund-calculation-row"><span>Из фонда федерации</span><strong data-fund-own>0 ₽</strong></div>
-            <div class="fund-calculation-row is-brand"><span>Добавит Tatsugi</span><strong data-fund-brand>0 ₽</strong></div>
-            <p>Доступно в фонде: <strong data-fund-balance="{{ federation.bonus_balance }}">{{ "%.2f"|format(federation.bonus_balance) }} бонусных рублей</strong>.</p>
-            <a href="{{ url_for('federation.dashboard') }}" class="btn btn-outline-secondary">Вернуться в кабинет</a>
-        </section>
-    </div>
-</div>
+<div class="page-heading"><div><span class="eyebrow">Фонд сборной</span><h1>Выбрать экипировку</h1></div><p class="text-muted mb-0">Tatsugi добавляет 50% к использованным бонусам</p></div>
+<div class="row g-4 align-items-stretch"><div class="col-lg-7"><form method="post" class="card p-4 h-100" data-federation-order>
+    <div class="alert alert-info"><strong>Как распределяется стоимость</strong><br>Федерация оплачивает бонусами две трети заказа, а Tatsugi добавляет оставшуюся треть.</div>
+    <div class="mb-3"><label class="form-label" for="fund-product">Экипировка</label><select id="fund-product" name="product_id" class="form-select" required data-fund-product>{% for product in products %}<option value="{{ product.id }}" data-price="{{ product.price }}" data-size-prices='{{ (product.size_prices or {})|tojson }}' data-sizes="{{ product.sizes|join(',') }}" {% if selected_product and product.id == selected_product.id %}selected{% endif %}>{{ product.name }} — {% if product.has_size_price_range %}от {% endif %}{{ "%.0f"|format(product.price) }} ₽</option>{% endfor %}</select></div>
+    <div class="row g-3 mb-3"><div class="col-sm-7"><label class="form-label" for="fund-size">Размер</label><select id="fund-size" name="size" class="form-select" required data-fund-size>{% if selected_product %}{% for size in selected_product.sizes %}<option value="{{ size }}">{{ size }}</option>{% endfor %}{% endif %}</select></div><div class="col-sm-5"><label class="form-label" for="fund-qty">Количество</label><input id="fund-qty" type="number" name="qty" class="form-control" value="1" min="1" max="20" required data-fund-qty></div></div>
+    <div class="mb-4"><label class="form-label" for="fund-comment">Комментарий к заявке</label><input id="fund-comment" type="text" name="comment" class="form-control" placeholder="Например: кимоно для сборной к Первенству России"></div>
+    <button type="submit" class="btn btn-primary w-100" data-fund-submit>{{ 'Оформить демо-заявку' if is_demo else 'Оформить заявку' }}</button><p class="text-danger mt-3 mb-0" data-fund-error role="alert"></p>
+</form></div><div class="col-lg-5"><section class="fund-calculation" aria-labelledby="fund-calculation-title"><span class="eyebrow">Автоматический расчёт</span><h2 id="fund-calculation-title">Кто сколько вкладывает</h2>
+<div class="fund-calculation-row"><span>Стоимость экипировки</span><strong data-fund-total>0 ₽</strong></div><div class="fund-calculation-row"><span>Из фонда федерации</span><strong data-fund-own>0 ₽</strong></div><div class="fund-calculation-row is-brand"><span>Добавит Tatsugi</span><strong data-fund-brand>0 ₽</strong></div>
+<p>Доступно в фонде: <strong data-fund-balance="{{ federation.bonus_balance }}">{{ "%.2f"|format(federation.bonus_balance) }} бонусных рублей</strong>.</p><a href="{{ url_for('federation.dashboard') }}" class="btn btn-outline-secondary">Вернуться в кабинет</a></section></div></div>
 {% endblock %}

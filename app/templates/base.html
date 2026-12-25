@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/game.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/invites.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/products.css') }}">
 </head>
 <body>
     <a class="skip-link" href="#main-content">К основному содержанию</a>
@@ -23,23 +24,15 @@
                 <img src="{{ url_for('static', filename='brand/logo-horizontal-light.svg') }}" alt="Tatsugi" width="152" height="80">
                 <span class="brand-platform">Platform</span>
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Открыть меню">
-                <span class="navbar-toggler-icon"></span>
-            </button>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Открыть меню"><span class="navbar-toggler-icon"></span></button>
             <div class="collapse navbar-collapse" id="nav">
                 <ul class="navbar-nav ms-auto align-items-lg-center">
                     <li class="nav-item"><a class="nav-link" href="{{ url_for('shop.index') }}">Каталог</a></li>
                     {% if current_user.is_authenticated %}
-                        {% if current_user.role == 'federation' %}
-                            <li class="nav-item"><a class="nav-link" href="{{ url_for('federation.dashboard') }}">Федерация</a></li>
-                        {% elif current_user.role == 'club' %}
-                            <li class="nav-item"><a class="nav-link" href="{{ url_for('club.dashboard') }}">Клуб</a></li>
-                        {% elif current_user.role == 'coach' %}
-                            <li class="nav-item"><a class="nav-link" href="{{ url_for('coach.dashboard') }}">Тренер</a></li>
-                        {% endif %}
-                        {% if current_user.role in ['parent', 'club', 'coach'] %}
-                            <li class="nav-item"><a class="nav-link" href="{{ url_for('shop.create_order') }}">Новый заказ</a></li>
-                        {% endif %}
+                        {% if current_user.role == 'federation' %}<li class="nav-item"><a class="nav-link" href="{{ url_for('federation.dashboard') }}">Федерация</a></li>
+                        {% elif current_user.role == 'club' %}<li class="nav-item"><a class="nav-link" href="{{ url_for('club.dashboard') }}">Клуб</a></li>
+                        {% elif current_user.role == 'coach' %}<li class="nav-item"><a class="nav-link" href="{{ url_for('coach.dashboard') }}">Тренер</a></li>{% endif %}
+                        {% if current_user.role in ['parent', 'club', 'coach'] %}<li class="nav-item"><a class="nav-link" href="{{ url_for('shop.create_order') }}">Новый заказ</a></li>{% endif %}
                         <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.logout') }}">Выйти</a></li>
                     {% else %}
                         <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">Войти</a></li>
@@ -49,44 +42,21 @@
             </div>
         </div>
     </nav>
-    <div class="interface-bar">
-        <div class="container">
-            <span class="interface-caption">{{ 'Демонстрационный режим' if is_demo else 'Предпросмотр рабочей версии' }}</span>
-            <div class="interface-switch" role="group" aria-label="Выбор версии сайта">
-                <a href="{{ url_for('switch_interface', mode='production', next=request.path) }}" class="{% if not is_demo %}is-active{% endif %}" {% if not is_demo %}aria-current="page"{% endif %}>Рабочая версия</a>
-                <a href="{{ url_for('switch_interface', mode='demo', next=request.path) }}" class="{% if is_demo %}is-active{% endif %}" {% if is_demo %}aria-current="page"{% endif %}>Демо</a>
-            </div>
+    <div class="interface-bar"><div class="container">
+        <span class="interface-caption">{{ 'Демонстрационный режим' if is_demo else 'Предпросмотр рабочей версии' }}</span>
+        <div class="interface-switch" role="group" aria-label="Выбор версии сайта">
+            <a href="{{ url_for('switch_interface', mode='production', next=request.path) }}" class="{% if not is_demo %}is-active{% endif %}" {% if not is_demo %}aria-current="page"{% endif %}>Рабочая версия</a>
+            <a href="{{ url_for('switch_interface', mode='demo', next=request.path) }}" class="{% if is_demo %}is-active{% endif %}" {% if is_demo %}aria-current="page"{% endif %}>Демо</a>
         </div>
-    </div>
-
-    <main class="site-main" id="main-content">
-        <div class="container py-4 py-lg-5">
-            {% with messages = get_flashed_messages(with_categories=true) %}
-                {% if messages %}
-                    <div class="flash-stack" aria-live="polite">
-                    {% for category, message in messages %}
-                        <div class="alert alert-{{ category }} alert-dismissible fade show">
-                            {{ message }}
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрыть"></button>
-                        </div>
-                    {% endfor %}
-                    </div>
-                {% endif %}
-            {% endwith %}
-            {% block content %}{% endblock %}
-        </div>
-    </main>
-
-    <footer class="site-footer">
-        <div class="container d-flex flex-column flex-md-row justify-content-between gap-2">
-            <div class="footer-brand">
-                <img src="{{ url_for('static', filename='brand/logo-horizontal-light.svg') }}" alt="Tatsugi" width="116" height="61">
-                <strong>ОДЕЯНИЕ ДРАКОНА</strong>
-            </div>
-            <span>{% if is_demo %}Демонстрационная платформа · оплата и доставка не выполняются{% else %}Предпросмотр рабочей версии · оплата будет подключена перед запуском{% endif %}</span>
-        </div>
-    </footer>
-
+    </div></div>
+    <main class="site-main" id="main-content"><div class="container py-4 py-lg-5">
+        {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flash-stack" aria-live="polite">{% for category, message in messages %}<div class="alert alert-{{ category }} alert-dismissible fade show">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрыть"></button></div>{% endfor %}</div>{% endif %}{% endwith %}
+        {% block content %}{% endblock %}
+    </div></main>
+    <footer class="site-footer"><div class="container d-flex flex-column flex-md-row justify-content-between gap-2">
+        <div class="footer-brand"><img src="{{ url_for('static', filename='brand/logo-horizontal-light.svg') }}" alt="Tatsugi" width="116" height="61"><strong>ОДЕЯНИЕ ДРАКОНА</strong></div>
+        <span>{% if is_demo %}Демонстрационная платформа · оплата и доставка не выполняются{% else %}Предпросмотр рабочей версии · оплата будет подключена перед запуском{% endif %}</span>
+    </div></footer>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/game.js') }}" defer></script>
