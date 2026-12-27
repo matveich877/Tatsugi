@@ -1,10 +1,110 @@
 /* Real Tatsugi product photography */
-.product-visual.has-photo { background: #f4f3f1; }
+.product-visual.has-photo {
+  aspect-ratio: 1 / 1;
+  min-height: 0;
+  padding: 0;
+  background: #f4f3f1;
+}
 .product-visual.has-photo::before { display: none; }
-.product-photo { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.product-visual.has-photo > span, .product-visual.has-photo > strong { position: relative; z-index: 1; padding: 3px 7px; background: rgba(35, 31, 32, .82); color: #fffaf0; font-size: .68rem; line-height: 1.4; }
-.product-detail-visual.has-photo > span { align-self: flex-end; }
-.product-detail-visual.has-photo .product-detail-mark { display: none; }
+.product-photo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform .45s var(--ease-brand);
+}
+.product-card:hover .product-photo { transform: scale(1.025); }
+
+/* Product gallery */
+.product-gallery { min-width: 0; }
+.product-gallery-main {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #f4f3f1;
+  color: var(--plum-900);
+  cursor: zoom-in;
+}
+.product-gallery-main > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform .45s var(--ease-brand);
+}
+.product-gallery-main:hover > img { transform: scale(1.025); }
+.product-gallery-zoom {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: rgba(35, 31, 32, .88);
+  color: #fffaf0;
+  font-size: .82rem;
+  font-weight: 600;
+  line-height: 1;
+  pointer-events: none;
+}
+.product-gallery-thumbnails {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 2px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+}
+.product-gallery-thumb {
+  flex: 0 0 76px;
+  width: 76px;
+  height: 76px;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: 0;
+  background: #f4f3f1;
+  cursor: pointer;
+}
+.product-gallery-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.product-gallery-thumb.is-active { border-color: var(--gold-500); }
+.product-gallery-thumb:hover { border-color: var(--plum-700); }
+.product-gallery-hint {
+  margin: 9px 0 0;
+  color: var(--muted);
+  font-size: .8rem;
+}
+.product-gallery-main:focus-visible,
+.product-gallery-thumb:focus-visible {
+  outline: 3px solid var(--gold-500);
+  outline-offset: 3px;
+}
+.pswp__button--fullscreen { background: transparent; }
+.pswp__button--fullscreen svg { display: block; margin: auto; }
+
 @media (max-width: 575px) {
-  .product-visual.has-photo > span, .product-visual.has-photo > strong { font-size: .62rem; }
+  .product-gallery-zoom { right: 12px; bottom: 12px; }
+  .product-gallery-thumb { flex-basis: 68px; width: 68px; height: 68px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-photo,
+  .product-gallery-main > img { transition: none; }
+  .product-card:hover .product-photo,
+  .product-gallery-main:hover > img { transform: none; }
 }

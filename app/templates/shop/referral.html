@@ -5,7 +5,7 @@
 <div class="catalog-grid">
     {% for product in products %}
     <article class="product-card">
-        <div class="product-visual"><span>{{ product.sku }}</span><strong>{{ '%02d'|format(loop.index) }}</strong></div>
+        <a class="product-visual {% if product.image %}has-photo{% endif %} text-decoration-none" href="{{ url_for('shop.create_order', product_id=product.id, referral_code=coach.referral_code) }}" aria-label="Выбрать: {{ product.name }}">{% if product.image %}<img class="product-photo" src="{{ url_for('static', filename=product.image) }}" alt="{{ product.name }}" loading="lazy" width="1254" height="1254">{% endif %}</a>
         <div class="product-body">
             <span class="eyebrow mb-0">{{ product.category_display }}</span><h2>{{ product.name }}</h2><p class="product-description">{{ product.description }}</p>
             <div class="product-price">{{ "%.0f"|format(product.price * (1 - coach.club.discount_percent/100)) }} ₽<s>{{ "%.0f"|format(product.price) }} ₽</s></div>

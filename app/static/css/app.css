@@ -330,9 +330,6 @@ h1, h2, h3, h4, h5 {
 .product-card:hover .product-visual::before { transform: translate(-50%, -50%) scale(1.05); opacity: .30; }
 .product-visual span { max-width: 150px; overflow-wrap: anywhere; color: #d8c9db; font-size: .72rem; letter-spacing: .08em; }
 .product-visual strong { color: var(--gold-400); font-family: "Oswald", sans-serif; font-size: 2.55rem; font-weight: 500; line-height: 1; }
-.product-detail-visual { min-height: 380px !important; align-items: center; }
-.product-detail-visual::before { width: 245px; height: 245px; opacity: .28; }
-.product-detail-visual .product-detail-mark { position: absolute; top: 22px; right: 22px; width: 46px; opacity: .9; }
 .product-body { display: flex; flex: 1; flex-direction: column; padding: 23px; }
 .product-body h2 { margin: 9px 0 12px; font-size: 1.38rem; }
 .product-description { flex: 1; color: var(--muted); font-size: .94rem; }
@@ -396,7 +393,6 @@ code { padding: 2px 6px; border-radius: 3px; background: var(--gold-100); color:
   .stat { padding-block: 17px; }
   .page-heading { align-items: flex-start; flex-direction: column; }
   .product-actions { grid-template-columns: 1fr; }
-  .product-detail-visual { min-height: 280px !important; }
   .site-footer { font-size: .78rem; }
   .footer-brand { margin-bottom: 8px; }
   .table > :not(caption) > * > * { padding: 11px 12px; }

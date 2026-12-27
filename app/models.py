@@ -135,8 +135,14 @@ class Product(db.Model):
     description = db.Column(db.Text)
     features = db.Column(db.JSON)
     image = db.Column(db.String(255))
+    gallery = db.Column(db.JSON)
     size_prices = db.Column(db.JSON)
     is_active = db.Column(db.Boolean, default=True)
+
+    @property
+    def gallery_images(self):
+        images = self.gallery or ([self.image] if self.image else [])
+        return [image for image in images if image]
 
     def price_for_size(self, size):
         """Возвращает цену варианта товара, если она зависит от размера."""
