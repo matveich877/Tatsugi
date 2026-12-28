@@ -69,7 +69,8 @@ class Club(db.Model):
     name = db.Column(db.String(255), nullable=False)
     city = db.Column(db.String(255))
     invite_code = db.Column(db.String(10), unique=True)
-    discount_percent = db.Column(db.Numeric(3, 1), default=10.0)
+    discount_percent = db.Column(db.Numeric(3, 1), default=20.0)
+    fund_balance = db.Column(db.Numeric(10, 2), default=0)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     user = db.relationship('User', backref='club', uselist=False)
@@ -83,6 +84,30 @@ class Club(db.Model):
     @property
     def orders_count(self):
         return Order.query.filter_by(club_id=self.id).count()
+
+    @property
+    def turnover(self):
+        """Оборот клуба — сумма оплаченных заказов (собственных и по ссылкам тренеров)."""
+        from app.config import DIRECT_PURCHASE_BONUS_MODE
+        return round(sum(float(o.total_amount) for o in self.orders if o.status == 'paid'), 2)
+
+    @property
+    def status_level(self):
+        from app.config import club_status_for_turnover
+        return club_status_for_turnover(self.turnover)
+
+    @property
+    def effective_discount(self):
+        return self.status_level[0]
+
+    @property
+    def status_name(self):
+        return self.status_level[1]
+
+    @property
+    def next_status(self):
+        from app.config import next_club_tier
+        return next_club_tier(self.turnover)
 
 
 class Coach(db.Model):
