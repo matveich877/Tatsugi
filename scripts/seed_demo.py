@@ -46,7 +46,7 @@ with app.app_context():
     # Демо-клуб
     club = Club(federation_id=federation.id, user_id=club_user.id,
                 name='СК Вадо', city='Новокузнецк', invite_code='VADO2024',
-                discount_percent=10.0)
+                discount_percent=20.0)
     db.session.add(club)
     db.session.flush()
 
