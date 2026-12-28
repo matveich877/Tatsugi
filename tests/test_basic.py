@@ -62,7 +62,9 @@ def test_demo_order_accrues_bonuses(client):
     assert rv.status_code == 200
     assert 'Покупка сработала на всю команду' in rv.data.decode('utf-8')
     assert float(federation.bonus_balance) == pytest.approx(federation_before + 2700 * 0.05)
-    assert float(coach.referral_balance) == pytest.approx(coach_before + 2700 * 0.07)
+    assert float(coach.referral_balance) == pytest.approx(coach_before + 2700 * 0.05)
+    club = coach.club
+    assert float(club.fund_balance) == pytest.approx(2700 * 0.02)
 
 
 def test_demo_dashboards_open(client):
@@ -111,7 +113,7 @@ def test_club_can_rename(client):
     assert 'СК «Новый Вадо»' in rv.data.decode('utf-8')
 
 
-def test_club_direct_order_accrues_federation_bonus(client):
+def test_club_direct_order_uses_20_discount_without_bonuses(client):
     client.get('/demo/login/club')
     product = Product.query.filter_by(sku='TG-832824599903').first()
     club = Club.query.first()
@@ -119,6 +121,7 @@ def test_club_direct_order_accrues_federation_bonus(client):
     coach = Coach.query.first()
     federation_before = float(federation.bonus_balance)
     coach_before = float(coach.referral_balance)
+    fund_before = float(club.fund_balance or 0)
 
     rv = client.post('/shop/order', data={
         'product_id': product.id,
@@ -130,13 +133,15 @@ def test_club_direct_order_accrues_federation_bonus(client):
     order = Order.query.order_by(Order.created_at.desc()).first()
     assert order.club_id == club.id
     assert order.coach_id is None
-    assert float(order.total_amount) == 2700
-    assert float(order.discount_amount) == 300
-    assert float(federation.bonus_balance) == pytest.approx(federation_before + 2700 * 0.05)
+    assert float(order.total_amount) == 2400  # скидка клуба 20% с 3000
+    assert float(order.discount_amount) == 600
+    # Прямая закупка со скидкой: бонусы не начисляются
+    assert float(federation.bonus_balance) == pytest.approx(federation_before)
     assert float(coach.referral_balance) == pytest.approx(coach_before)
+    assert float(club.fund_balance) == pytest.approx(fund_before)
 
 
-def test_coach_direct_order_accrues_all_bonuses(client):
+def test_coach_direct_order_uses_10_discount_without_bonuses(client):
     client.get('/demo/login/coach')
     product = Product.query.filter_by(sku='TG-832824599903').first()
     coach = Coach.query.first()
@@ -154,9 +159,36 @@ def test_coach_direct_order_accrues_all_bonuses(client):
     order = Order.query.order_by(Order.created_at.desc()).first()
     assert order.coach_id == coach.id
     assert order.club_id == coach.club_id
-    assert float(order.total_amount) == 2700
-    assert float(federation.bonus_balance) == pytest.approx(federation_before + 2700 * 0.05)
-    assert float(coach.referral_balance) == pytest.approx(coach_before + 2700 * 0.07)
+    assert float(order.total_amount) == 2700  # скидка тренера 10% с 3000
+    assert float(order.discount_amount) == 300
+    # Прямая закупка со скидкой: бонусы не начисляются
+    assert float(federation.bonus_balance) == pytest.approx(federation_before)
+    assert float(coach.referral_balance) == pytest.approx(coach_before)
+
+
+def test_federation_direct_order_uses_30_discount_without_bonuses(client):
+    client.get('/demo/login/federation')
+    product = Product.query.filter_by(sku='TG-832824599903').first()
+    federation = Federation.query.first()
+    balance_before = float(federation.bonus_balance)
+    turnover_before = float(federation.annual_turnover or 0)
+
+    rv = client.post('/shop/order', data={
+        'product_id': product.id,
+        'size': '170',   # размер 170–200 стоит 3500
+        'qty': '2',
+    }, follow_redirects=True)
+
+    assert rv.status_code == 200
+    order = Order.query.order_by(Order.created_at.desc()).first()
+    assert order.federation_id == federation.id
+    assert order.club_id is None
+    assert order.coach_id is None
+    assert float(order.total_amount) == 4900   # 2 × 3500 со скидкой 30%
+    assert float(order.discount_amount) == 2100
+    # Прямая закупка со скидкой: бонусы и оборот фонда не меняются
+    assert float(federation.bonus_balance) == pytest.approx(balance_before)
+    assert float(federation.annual_turnover) == pytest.approx(turnover_before)
 
 
 def test_interface_switch_opens_production_preview_and_returns_to_demo(client):
