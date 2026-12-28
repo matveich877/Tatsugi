@@ -78,6 +78,7 @@ def create_app():
     with app.app_context():
         db.create_all()
         _ensure_sqlite_schema()
+        _ensure_club_schema()
         _seed_demo_data()
 
     return app
@@ -101,6 +102,17 @@ def _ensure_sqlite_schema():
         for name, column_type in additions.items():
             if name not in columns:
                 connection.execute(text(f'ALTER TABLE products ADD COLUMN {name} {column_type}'))
+
+
+def _ensure_club_schema():
+    """Безопасно добавляет новые поля в таблицу clubs существующей SQLite-базы."""
+    if db.engine.dialect.name != 'sqlite':
+        return
+    from sqlalchemy import inspect, text
+    columns = {column['name'] for column in inspect(db.engine).get_columns('clubs')}
+    if 'fund_balance' not in columns:
+        with db.engine.begin() as connection:
+            connection.execute(text('ALTER TABLE clubs ADD COLUMN fund_balance NUMERIC(10, 2)'))
 
 
 def _seed_demo_data():
@@ -307,7 +319,7 @@ def _seed_demo_data():
     db.session.flush()
 
     club = Club(federation_id=federation.id, user_id=club_user.id, name='СК Вадо', city='Новокузнецк',
-                invite_code='VADO2024', discount_percent=10.0)
+                invite_code='VADO2024', discount_percent=20.0)
     db.session.add(club)
     db.session.flush()
 
