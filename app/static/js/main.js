@@ -30,21 +30,19 @@ document.addEventListener('DOMContentLoaded', () => {
       try { sizePrices = JSON.parse(option?.dataset.sizePrices || '{}'); } catch (_) { sizePrices = {}; }
       const price = Number(sizePrices[sizeSelect.value] ?? option?.dataset.price ?? 0);
       const qty = Math.max(1, Number(qtyInput.value || 1));
-      const automaticClub = orderForm.dataset.hasClub === 'true';
-      const automaticFederation = orderForm.dataset.hasFederation === 'true';
-      const automaticCoach = orderForm.dataset.autoCoach === 'true';
+      const isAutomatic = orderForm.dataset.automatic === 'true';
       const hasReferral = referralInput ? referralInput.value.trim().length > 0 : false;
-      const hasClub = automaticClub || hasReferral;
-      const hasFederation = automaticFederation || hasReferral;
-      const hasCoach = automaticCoach || (!automaticClub && hasReferral);
-      const discountPercent = automaticClub ? Number(orderForm.dataset.discountPercent || 0) : 10;
+      const retail = !isAutomatic && hasReferral;
+      const discountPercent = isAutomatic ? Number(orderForm.dataset.discountPercent || 0) : 10;
       const subtotal = price * qty;
-      const discount = hasClub ? subtotal * discountPercent / 100 : 0;
+      const discount = (isAutomatic || hasReferral) ? subtotal * discountPercent / 100 : 0;
       const total = subtotal - discount;
       setText('[data-order-total]', total);
       setText('[data-order-discount]', discount);
-      setText('[data-order-federation]', hasFederation ? total * 0.05 : 0);
-      setText('[data-order-coach]', hasCoach ? total * 0.07 : 0);
+      // Бонусы 5/2/5 — только с розничных заказов родителей; прямые закупки со скидкой — без бонусов
+      setText('[data-order-federation]', retail ? total * 0.05 : 0);
+      setText('[data-order-club]', retail ? total * 0.02 : 0);
+      setText('[data-order-coach]', retail ? total * 0.05 : 0);
     };
     const updateSizes = () => {
       const option = productSelect.selectedOptions[0];
