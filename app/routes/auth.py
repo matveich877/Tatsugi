@@ -82,7 +82,7 @@ def register():
                     name=organization_name,
                     city=city,
                     invite_code='CLUB' + uuid.uuid4().hex[:6].upper(),
-                    discount_percent=10.0,
+                    discount_percent=20.0,
                 ))
             elif role == 'coach':
                 db.session.add(Coach(
