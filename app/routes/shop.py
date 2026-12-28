@@ -6,24 +6,41 @@ from app.models import Product, Order, Coach, Club, FederationBonusLog
 shop_bp = Blueprint('shop', __name__)
 
 
+from app.config import (
+    FEDERATION_DISCOUNT, CLUB_DISCOUNT, TRAINER_DISCOUNT, PARENT_DISCOUNT,
+    TRAINER_BONUS, CLUB_BONUS, FEDERATION_BONUS, DIRECT_PURCHASE_BONUS_MODE,
+)
+
+
 def _purchase_context():
-    """Определяет участников заказа по текущей роли пользователя."""
+    """Определяет участников заказа и закупочную скидку по роли покупателя (модель 30/20/10)."""
+    from app.models import Federation
     coach = None
     club = None
+    federation = None
     automatic = False
+    discount_percent = PARENT_DISCOUNT * 100
     if current_user.role == 'coach':
         coach = Coach.query.filter_by(user_id=current_user.id).first_or_404()
         club = coach.club
+        federation = club.federation if club else None
         automatic = True
+        discount_percent = TRAINER_DISCOUNT * 100
     elif current_user.role == 'club':
         club = Club.query.filter_by(user_id=current_user.id).first_or_404()
+        federation = club.federation
         automatic = True
+        discount_percent = club.effective_discount
+    elif current_user.role == 'federation':
+        federation = Federation.query.filter_by(user_id=current_user.id).first_or_404()
+        automatic = True
+        discount_percent = FEDERATION_DISCOUNT * 100
     return {
         'coach': coach,
         'club': club,
-        'federation': club.federation if club else None,
+        'federation': federation,
         'automatic': automatic,
-        'discount_percent': float(club.discount_percent) if club else 10.0,
+        'discount_percent': int(round(discount_percent)),
     }
 
 
@@ -71,6 +88,7 @@ def create_order():
 
         coach = context['coach']
         club = context['club']
+        federation = context['federation']
         if not context['automatic']:
             coach = Coach.query.filter_by(referral_code=referral_code).first() if referral_code else None
             if referral_code and not coach:
@@ -78,10 +96,12 @@ def create_order():
                 return render_template('shop/order.html', products=products, selected_product=selected_product,
                                        referral_code=referral_code, order_context=context), 400
             club = coach.club if coach else None
+            federation = club.federation if club else None
 
-        federation = club.federation if club else None
+        # Скидка по роли покупателя (модель 30/20/10)
         unit_price = float(selected_product.price_for_size(size))
-        unit_discount = unit_price * float(club.discount_percent) / 100 if club else 0
+        discount_rate = float(context['discount_percent']) / 100
+        unit_discount = unit_price * discount_rate
         total = round((unit_price - unit_discount) * qty, 2)
 
         order = Order(
@@ -102,21 +122,26 @@ def create_order():
         db.session.add(order)
         db.session.flush()
 
-        if federation:
-            bonus = round(total * 0.05, 2)
+        # Прямые закупки со скидкой (клуб/тренер/федерация): бонусы не начисляются —
+        # скидка и есть выгода. Бонусы 5/2/5 — только с розничных заказов родителей.
+        is_retail = not context['automatic']
+        bonuses_on = is_retail or DIRECT_PURCHASE_BONUS_MODE == 'half'
+        bonus_factor = 1.0 if is_retail else 0.5
+        if federation and bonuses_on:
+            bonus = round(total * FEDERATION_BONUS * bonus_factor, 2)
             federation.bonus_balance = float(federation.bonus_balance or 0) + bonus
             federation.annual_turnover = float(federation.annual_turnover or 0) + total
-            buyer_names = {'club': 'клуба', 'coach': 'тренера', 'parent': 'родителя'}
-            buyer = buyer_names.get(current_user.role, 'участника')
             db.session.add(FederationBonusLog(
                 federation_id=federation.id,
                 order_id=order.id,
                 amount=bonus,
                 type='accrual',
-                comment=f'5% с заказа {buyer} #{order.id[:8]}',
+                comment=f'{FEDERATION_BONUS * 100:.0f}% с розничного заказа #{order.id[:8]}',
             ))
-        if coach:
-            coach.referral_balance = float(coach.referral_balance or 0) + round(total * 0.07, 2)
+        if club and bonuses_on:
+            club.fund_balance = float(club.fund_balance or 0) + round(total * CLUB_BONUS * bonus_factor, 2)
+        if coach and bonuses_on:
+            coach.referral_balance = float(coach.referral_balance or 0) + round(total * TRAINER_BONUS * bonus_factor, 2)
 
         db.session.commit()
         is_demo = session.get('interface_mode', 'demo') == 'demo'
@@ -138,8 +163,8 @@ def order_success(order_id):
         return render_template('404.html'), 404
     total = float(order.total_amount)
     rewards = {
-        'federation': round(total * 0.05, 2) if order.federation_id else 0,
-        'coach': round(total * 0.07, 2) if order.coach_id else 0,
+        'federation': round(total * FEDERATION_BONUS, 2) if order.federation_id else 0,
+        'coach': round(total * TRAINER_BONUS, 2) if order.coach_id else 0,
         'discount': float(order.discount_amount or 0),
         'federation_balance': float(order.federation.bonus_balance) if order.federation else 0,
         'coach_balance': float(order.coach.referral_balance) if order.coach else 0,
