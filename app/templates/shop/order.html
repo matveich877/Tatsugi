@@ -4,11 +4,13 @@
 <div class="page-heading"><div><span class="eyebrow">{{ 'Демо-покупка' if is_demo else 'Оформление заказа' }}</span><h1>Новый заказ</h1></div><p class="text-muted mb-0">{{ 'Оплата не списывается' if is_demo else 'Скидка и начисления рассчитываются автоматически' }}</p></div>
 <div class="row g-4">
     <div class="col-lg-7">
-        <form method="post" class="card p-4" data-order-form data-has-club="{{ 'true' if order_context.club else 'false' }}" data-has-federation="{{ 'true' if order_context.federation else 'false' }}" data-auto-coach="{{ 'true' if order_context.coach else 'false' }}" data-discount-percent="{{ order_context.discount_percent }}">
+        <form method="post" class="card p-4" data-order-form data-automatic="{{ 'true' if order_context.automatic else 'false' }}" data-has-club="{{ 'true' if order_context.club else 'false' }}" data-has-federation="{{ 'true' if order_context.federation else 'false' }}" data-auto-coach="{{ 'true' if order_context.coach else 'false' }}" data-discount-percent="{{ order_context.discount_percent }}">
             {% if current_user.role == 'club' %}
-            <div class="alert alert-light border"><strong>Покупка от имени клуба «{{ order_context.club.name }}»</strong><br>Скидка {{ order_context.discount_percent }}% применится автоматически.{% if order_context.federation %} Федерация получит 5% с заказа.{% endif %}</div>
+            <div class="alert alert-light border"><strong>Покупка от имени клуба «{{ order_context.club.name }}»</strong><br>Применится закупочная скидка {{ order_context.discount_percent }}% (статус «{{ order_context.club.status_name }}»). На прямую закупку бонусы не начисляются — скидка и есть выгода.</div>
             {% elif current_user.role == 'coach' %}
-            <div class="alert alert-light border"><strong>Покупка от имени тренера</strong><br>Клуб «{{ order_context.club.name }}» определён автоматически. Вам начислятся 7%, федерации — 5% с заказа.</div>
+            <div class="alert alert-light border"><strong>Покупка от имени тренера</strong><br>Клуб «{{ order_context.club.name }}» определён автоматически. Применится скидка тренера {{ order_context.discount_percent }}%. Бонусы на прямую закупку не начисляются.</div>
+            {% elif current_user.role == 'federation' %}
+            <div class="alert alert-light border"><strong>Покупка от имени федерации «{{ order_context.federation.name }}»</strong><br>Применится закупочная скидка {{ order_context.discount_percent }}%. Бонусы на прямую закупку не начисляются.</div>
             {% endif %}
             <div class="mb-3">
                 <label class="form-label" for="product">Товар</label>
@@ -38,8 +40,13 @@
             <p>Расчёт обновляется при изменении товара и количества{% if not order_context.automatic %}, а также кода тренера{% endif %}.</p>
             <div class="reward-balance">К оплате<br><strong class="fs-3" data-order-total>0 ₽</strong></div>
             <div class="reward-balance">Скидка покупателя<br><strong class="fs-4" data-order-discount>0 ₽</strong></div>
+            {% if order_context.automatic %}
+            <p class="mt-3 mb-0 small text-muted">Прямая закупка со скидкой: бонусы не начисляются. Бонусы 5/2/5 начисляются только с розничных заказов родителей по ссылке тренера.</p>
+            {% else %}
             <div class="reward-balance">Федерации · 5%<br><strong class="fs-4" data-order-federation>0 ₽</strong></div>
-            <div class="reward-balance">Тренеру · 7%<br><strong class="fs-4" data-order-coach>0 ₽</strong></div>
+            <div class="reward-balance">Клубу · 2%<br><strong class="fs-4" data-order-club>0 ₽</strong></div>
+            <div class="reward-balance">Тренеру · 5%<br><strong class="fs-4" data-order-coach>0 ₽</strong></div>
+            {% endif %}
         </div>
     </div>
 </div>
